@@ -276,11 +276,19 @@
         ':where(.stub-avatar) img{display:block;width:100%;height:100%;object-fit:cover;}',
     ].join('');
 
+    var INPUT_STYLES = [
+        ':where(.stub-input){box-sizing:border-box;display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border-radius:4px;',
+        'border:1px solid transparent;background:var(--colorNeutralBackground3,#f5f5f5);color:var(--colorNeutralForeground1,#242424);}',
+        ':where(.stub-input):focus-within{border-bottom:2px solid var(--colorCompoundBrandStroke,#0f6cbd);}',
+        ':where(.stub-input-box){flex:1 1 auto;min-width:0;border:0;outline:0;background:transparent;color:inherit;font:400 14px/20px "Segoe UI",system-ui,sans-serif;}',
+        ':where(.stub-input-box)::placeholder{color:var(--colorNeutralForeground4,#707070);}',
+    ].join('');
+
     if (global.document && !global.document.getElementById('fluent-stub-styles')) {
         var styleTag = global.document.createElement('style');
 
         styleTag.id = 'fluent-stub-styles';
-        styleTag.textContent = BUTTON_STYLES + '\n' + SPINNER_STYLES + '\n' + AVATAR_STYLES;
+        styleTag.textContent = BUTTON_STYLES + '\n' + SPINNER_STYLES + '\n' + AVATAR_STYLES + '\n' + INPUT_STYLES;
         global.document.head.appendChild(styleTag);
     }
 
@@ -322,14 +330,29 @@
         );
     }
 
-    function Button(props) {
-        var attributes = {};
+    // The ref reaches the <button>, as Fluent's does: a control that puts the
+    // keyboard back on a button had nowhere to put it here (0.4.0).
+    var Button = React.forwardRef(function (props, ref) {
+        var attributes = { ref: ref };
 
         Object.keys(props).forEach(function (key) {
             if (key !== 'children' && key !== 'appearance' && key !== 'size' && key !== 'disableButtonEnhancement' && key !== 'icon') {
                 attributes[key] = props[key];
             }
         });
+
+        /*
+         * `disabledFocusable`: `aria-disabled` and a swallowed click, the
+         * button still focusable. React drops the unknown boolean, so as
+         * passed nothing would show and the click would go through.
+         */
+        if ('disabledFocusable' in attributes) {
+            if (attributes.disabledFocusable) {
+                attributes['aria-disabled'] = 'true';
+                delete attributes.onClick;
+            }
+            delete attributes.disabledFocusable;
+        }
 
         attributes.type = attributes.type || 'button';
         attributes.className = ['stub-button', 'stub-button--' + (props.appearance || 'secondary'), props.className]
@@ -339,7 +362,30 @@
         // The icon slot renders before the children, as the real one does when
         // iconPosition is 'before' (the default); 'after' is not modelled.
         return React.createElement('button', attributes, props.icon || null, props.children);
-    }
+    });
+
+    /**
+     * `Input`: a `<span>` holding a real `<input>`, as Fluent draws it — the
+     * class lands on the outside, the ref and everything else on the box, and
+     * `onChange` gets the event **and** `{ value }`.
+     */
+    var Input = React.forwardRef(function (props, ref) {
+        var attributes = { ref: ref, className: 'stub-input-box' };
+
+        Object.keys(props).forEach(function (key) {
+            if (['className', 'appearance', 'size', 'contentBefore', 'contentAfter', 'onChange'].indexOf(key) === -1) {
+                attributes[key] = props[key];
+            }
+        });
+
+        attributes.onChange = function (event) {
+            if (props.onChange) {
+                props.onChange(event, { value: event.target.value });
+            }
+        };
+
+        return React.createElement('span', { className: ['stub-input', props.className].filter(Boolean).join(' ') }, React.createElement('input', attributes));
+    });
 
     /**
      * `Spinner`: a `<span role="progressbar">` with the size as a class and a
@@ -575,6 +621,7 @@
         Combobox: Combobox,
         Option: Option,
         Button: Button,
+        Input: Input,
         Spinner: Spinner,
         Avatar: Avatar,
         Menu: Menu,
