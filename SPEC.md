@@ -1337,12 +1337,65 @@ https://cll365.crm.dynamics.com/`; `pac` was signed in to `vibe-cll`) on
    form's date picker has week numbers at all, so this one agrees with it or
    says why not.
 
-**Answers: not yet taken** — waiting on a signed-in browser on the test form.
+**Answered on 21 December 2026**, on the account Information form (Adventure
+Works (sample)), the page confirmed running 0.4.9 (`__pcfDateRangeProbe.version`).
+The user is the System Administrator, English (1033), browser and Dataverse
+user both at UTC−6 (`browserOffsetNow: 360`, `userOffsetNow: -360`).
+
+1. **`getWeekOfYear` is there, and it is not ISO.** `typeof` is `'function'`
+   (as is `page.getClientUrl`, answering `https://cll365.crm.dynamics.com`).
+   Its answers, noon local, against ISO 8601 and .NET's rules:
+
+   | Day | | Platform | ISO | .NET, user's rule (FirstDay, Sun) |
+   | --- | --- | --- | --- | --- |
+   | 2020-12-31 | Thu | 52 | 53 | 53 |
+   | 2021-01-01 | Fri | 52 | 53 | 1 |
+   | 2021-01-03 | Sun | 1 | 53 | 2 |
+   | 2024-12-30 | Mon | 52 | 1 | 53 |
+   | 2025-01-01 | Wed | 52 | 1 | 1 |
+   | 2025-01-05 | Sun | 1 | 1 | 2 |
+   | 2026-01-01 | Thu | 52 | 1 | 1 |
+   | 2026-01-04 | Sun | 1 | 1 | 2 |
+   | 2026-12-28 | Mon | 52 | 53 | 53 |
+   | 2027-01-01 | Fri | 52 | 53 | 1 |
+   | 2027-01-03 | Sun | 1 | 53 | 2 |
+   | 2027-01-10 | Sun | 2 | 1 | 3 |
+
+   Of 23 days it agreed with ISO on 8 and with the user's own rule on **none**.
+   It agreed on **all 23** with .NET's `GetWeekOfYear(date,
+   CalendarWeekRule.FirstFullWeek, DayOfWeek.Sunday)` (worked offline from the
+   probe's own arithmetic, `dotnetWeek(…, 1, 0)`): weeks start on Sunday, and
+   week 1 is the first one wholly inside the year, so 1 January 2026 — a
+   Thursday — is week 52 of 2025. Learn's "the ISO week number" is wrong for
+   this user. Whether its Sunday is fixed or the user's `firstDayOfWeek` cannot
+   be told apart here (the user's is Sunday too) without changing the user's
+   settings, which this probe did not do.
+2. **The user's settings:** `calendarWeekRule` **0** (FirstDay),
+   `firstDayOfWeek` **0** (Sunday) — en-US's own. Every member of
+   `dateFormattingInfo` arrives twice, PascalCase and camelCase, as the
+   12 September 2026 reading found.
+3. **It reads the local day.** Midnight, noon and 23:30 local gave the same
+   number every time; a `Date` at UTC midnight — 18:00 the day before, here —
+   gave the day before's week (on each Sunday, the previous week). Local to the
+   browser or to the Dataverse user cannot be told apart: here they are the
+   same zone.
+4. **The platform's own date control shows no week numbers.** A contact's
+   Birthday field opens Fluent v9's `Calendar` (`fui-CalendarDayGrid`):
+   Sunday-first headers and no week-number cell; closed with Escape, the record
+   not dirty.
+
+**What the answers decided.** The control counts weeks itself and **never calls
+`getWeekOfYear`**: the platform's number follows neither ISO nor the user's own
+rule, and its own date picker shows none, so there is nothing on the form for
+this one to agree with. `weekNumbers` offers `hide` (the default, so an
+installation is unchanged), `user` — the user's `calendarWeekRule` and
+`firstDayOfWeek`, which on a German format are ISO's own — and `iso`, for an
+organisation that numbers weeks by ISO 8601 whatever each user's format says.
 
 ### Built before the probe answered
 
 Ranges of your own and the length limits rest on nothing the probe asks, so
-they were written first; week numbers are not started.
+they were written first, while the probe waited for a signed-in browser.
 
 - **`ranges`** (`SingleLine.Text`): a JSON list, inline or in a web resource
   (`lib/config-source`, adopted; a model-driven form refuses a static value

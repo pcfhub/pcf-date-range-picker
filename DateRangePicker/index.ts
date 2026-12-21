@@ -6,8 +6,6 @@ import { OrganisationReader, fiscalSetting, readFiscalMonth } from './fiscal';
 import { NO_OWN_RANGES, OwnRanges, OwnRangesLoad, isInlineRanges, ownIsFiscal, parseOwnRanges, toOwnRangesLoad } from './ranges';
 import { SourceFetch, classifySource, loadSource } from './lib/config-source/load';
 import { organisationUrl } from './lib/web-api-action/clientUrl';
-// Throwaway with probe.ts: deleted before 0.5.0 is written.
-import { probe } from './probe';
 import {
     ColumnShape,
     OffsetFor,
@@ -119,8 +117,6 @@ export class DateRangePicker implements ComponentFramework.ReactControl<IInputs,
     }
 
     public updateView(context: ComponentFramework.Context<IInputs>): React.ReactElement {
-        probe(context);
-
         const start = context.parameters.startDate;
         const end = context.parameters.endDate;
 
