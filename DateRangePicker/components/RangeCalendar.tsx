@@ -13,6 +13,8 @@ import {
     pointAt,
     positionInRange,
     rangeToPaint,
+    rowWeekNumber,
+    WeekScheme,
     startOfMonth,
     startOfWeek,
     weekdayHeaders,
@@ -33,6 +35,11 @@ export interface IRangeCalendarProps {
      * focus drops the focus to the page (pcf-review's busy-button line).
      */
     endAllowed: ((date: Date) => boolean) | null;
+    /**
+     * How the weeks are numbered down the side of each month, or `null` for no
+     * numbers — the default, which draws exactly the 0.4.x grid.
+     */
+    weekScheme: WeekScheme | null;
     min: Date | null;
     max: Date | null;
     locale: CalendarLocale;
@@ -317,8 +324,22 @@ export function RangeCalendar(props: IRangeCalendarProps): React.ReactElement {
                         {heading}
                     </div>
                 )}
-                <div className="DateRangePicker-grid" role="grid" aria-label={heading}>
+                <div
+                    className={`DateRangePicker-grid${props.weekScheme === null ? '' : ' is-numbered'}`}
+                    role="grid"
+                    aria-label={heading}
+                >
                     <div className="DateRangePicker-week" role="row">
+                        {props.weekScheme !== null && (
+                            <div
+                                className="DateRangePicker-weekday DateRangePicker-weeknum"
+                                role="columnheader"
+                                aria-label={props.text('WeekColumnFull')}
+                                title={props.text('WeekColumnFull')}
+                            >
+                                <span aria-hidden="true">{props.text('WeekColumn')}</span>
+                            </div>
+                        )}
                         {weekdayHeaders(props.locale).map((header) => (
                             <div
                                 className="DateRangePicker-weekday"
@@ -337,10 +358,37 @@ export function RangeCalendar(props: IRangeCalendarProps): React.ReactElement {
 
                     {buildMonth(month, props.locale).map((week, row) => (
                         <div className="DateRangePicker-week" role="row" key={row}>
+                            {props.weekScheme !== null && renderWeekNumber(week, props.weekScheme)}
                             {week.map((day) => renderDay(day.date, day.inMonth))}
                         </div>
                     ))}
                 </div>
+            </div>
+        );
+    };
+
+    /*
+     * The week's number, as the row's header: a screen reader moving down the
+     * grid hears "Week 52" before the days, and the cell takes no tab stop. A
+     * row with no day of this month in it — the sixth row, often — shows none,
+     * as its day cells show none.
+     */
+    const renderWeekNumber = (week: { date: Date; inMonth: boolean }[], scheme: WeekScheme): React.ReactElement => {
+        if (!week.some((day) => day.inMonth)) {
+            return <div className="DateRangePicker-weeknum" role="rowheader" key="week" />;
+        }
+
+        const number = rowWeekNumber(week.map((day) => day.date), scheme);
+
+        return (
+            <div
+                className="DateRangePicker-weeknum"
+                role="rowheader"
+                key="week"
+                data-week={number}
+                aria-label={props.text('WeekNumber').replace('{0}', String(number))}
+            >
+                <span aria-hidden="true">{number}</span>
             </div>
         );
     };
@@ -528,7 +576,9 @@ export function RangeCalendar(props: IRangeCalendarProps): React.ReactElement {
 
         return (
             <div
-                className={`DateRangePicker-calendar DateRangePicker-calendar--picking${props.months === 2 ? ' is-two' : ''}`}
+                className={`DateRangePicker-calendar DateRangePicker-calendar--picking${props.months === 2 ? ' is-two' : ''}${
+                    props.weekScheme === null ? '' : ' is-numbered'
+                }`}
                 onKeyDown={onPickerKeyDown}
             >
                 <div className="DateRangePicker-picker-year">

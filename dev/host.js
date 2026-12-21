@@ -91,6 +91,13 @@
      */
     var DATE_FORMATTING = {
         firstDayOfWeek: 1,
+        /*
+         * German's own rule (FirstFourDayWeek), which with Monday weeks is
+         * ISO 8601. A real English user was measured at 0 beside a Sunday
+         * first day (21 December 2026, 0.4.9's probe); the suite asks for
+         * that shape where it matters.
+         */
+        calendarWeekRule: 2,
         shortestDayNames: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
         dayNames: [
             'Sunday',
@@ -293,6 +300,8 @@
         ranges: null,
         minLength: null,
         maxLength: null,
+        /* 0.5.0's week numbers: `null`, unset, which is `hide`. */
+        weekNumbers: null,
         /*
          * The organisation's URL, from `context.page.getClientUrl()` — the
          * base a web resource is fetched from. `null` publishes no `page`,
@@ -522,6 +531,7 @@
                 ranges: o.ranges === undefined ? undefined : { raw: o.ranges, type: o.ranges === null ? null : 'SingleLine.Text' },
                 minLength: o.minLength === undefined ? undefined : { raw: o.minLength, type: o.minLength === null ? null : 'Whole.None' },
                 maxLength: o.maxLength === undefined ? undefined : { raw: o.maxLength, type: o.maxLength === null ? null : 'Whole.None' },
+                weekNumbers: o.weekNumbers === undefined ? undefined : { raw: o.weekNumbers, type: o.weekNumbers === null ? null : 'Enum' },
             },
 
             page: canvas || o.clientUrl === null ? undefined : {

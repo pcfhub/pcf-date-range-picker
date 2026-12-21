@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { IInputs, IOutputs } from './generated/ManifestTypes';
 import { DateRangePickerControl, IProps } from './components/DateRangePickerControl';
-import { formatTimeOfDay, isFiscal, parsePresets, toCalendarLocale } from './calendar';
+import { formatTimeOfDay, isFiscal, parsePresets, toCalendarLocale, weekNumbering, weekScheme } from './calendar';
 import { OrganisationReader, fiscalSetting, readFiscalMonth } from './fiscal';
 import { NO_OWN_RANGES, OwnRanges, OwnRangesLoad, isInlineRanges, ownIsFiscal, parseOwnRanges, toOwnRangesLoad } from './ranges';
 import { SourceFetch, classifySource, loadSource } from './lib/config-source/load';
@@ -340,6 +340,12 @@ export class DateRangePicker implements ComponentFramework.ReactControl<IInputs,
             ownRanges,
             ownRangesPending,
             languageId: context.userSettings.languageId,
+            /*
+             * Counted here from the user's own settings or by ISO 8601 — never
+             * through `formatting.getWeekOfYear`, which answered neither on a
+             * form (0.4.9's probe; see `WeekNumbering`).
+             */
+            weekScheme: weekScheme(weekNumbering(context.parameters.weekNumbers?.raw), locale),
             fiscalMonth,
             fiscalPending,
             /*

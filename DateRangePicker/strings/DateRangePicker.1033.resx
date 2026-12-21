@@ -401,4 +401,28 @@
   <data name="DateRangePicker_RangesNotLoaded" xml:space="preserve">
     <value>The ranges of your own in {0} could not be loaded.</value>
   </data>
+  <data name="weekNumbers_Name" xml:space="preserve">
+    <value>Week numbers</value>
+  </data>
+  <data name="weekNumbers_Desc" xml:space="preserve">
+    <value>A week number beside each week of the calendar. The user's settings counts weeks the way the user's date format does; ISO 8601 counts Monday weeks, week 1 holding the year's first Thursday, whatever that format says.</value>
+  </data>
+  <data name="weekNumbers_Hide" xml:space="preserve">
+    <value>Hide</value>
+  </data>
+  <data name="weekNumbers_User" xml:space="preserve">
+    <value>The user's settings</value>
+  </data>
+  <data name="weekNumbers_Iso" xml:space="preserve">
+    <value>ISO 8601</value>
+  </data>
+  <data name="DateRangePicker_WeekColumn" xml:space="preserve">
+    <value>Wk</value>
+  </data>
+  <data name="DateRangePicker_WeekColumnFull" xml:space="preserve">
+    <value>Week number</value>
+  </data>
+  <data name="DateRangePicker_WeekNumber" xml:space="preserve">
+    <value>Week {0}</value>
+  </data>
 </root>

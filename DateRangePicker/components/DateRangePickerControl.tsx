@@ -21,7 +21,7 @@ import {
     validateRange,
     withTime,
 } from '../range';
-import { CalendarLocale, Preset } from '../calendar';
+import { CalendarLocale, Preset, WeekScheme } from '../calendar';
 import { OwnRanges, OwnRangesLoad } from '../ranges';
 import { PresetRail } from './PresetRail';
 import { RangeCalendar } from './RangeCalendar';
@@ -58,6 +58,8 @@ export interface IProps {
     ownRangesPending: Promise<OwnRangesLoad> | null;
     /** The user's language, for a label written in several. */
     languageId: number;
+    /** How weeks are numbered in the calendar, or `null` for none. */
+    weekScheme: WeekScheme | null;
     /**
      * The month the fiscal ranges count from, January 0 — or `null` while the
      * organisation's setting is still being read, which is what
@@ -550,6 +552,7 @@ export function DateRangePickerControl(props: IProps): React.ReactElement | null
                             }
                             min={props.rules.min}
                             max={props.rules.max}
+                            weekScheme={props.weekScheme}
                             locale={props.locale}
                             today={props.today}
                             isRTL={props.isRTL}

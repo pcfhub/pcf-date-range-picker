@@ -1780,6 +1780,125 @@ check(
         && own.toOwnRangesLoad({ state: 'none' }).notLoaded === null,
 );
 
+/* ---------------------------------------------------- 0.5.0: week numbers */
+
+/*
+ * The platform's `getWeekOfYear`, measured on a form by 0.4.9's probe
+ * (21 December 2026, SPEC.md): the answers that decided this control counts
+ * weeks itself. Under FirstFullWeek with Sunday weeks, `weekNumber` has to
+ * reproduce every one of them — the one scheme where a row and .NET agree.
+ */
+const PLATFORM_WEEKS = {
+    '2020-12-31': 52, '2021-01-01': 52, '2021-01-03': 1, '2021-01-04': 1,
+    '2024-12-29': 52, '2024-12-30': 52, '2025-01-01': 52, '2025-01-05': 1, '2025-01-06': 1,
+    '2025-12-28': 52, '2025-12-29': 52, '2026-01-01': 52, '2026-01-04': 1, '2026-01-05': 1,
+    '2026-12-27': 52, '2026-12-28': 52, '2026-12-31': 52, '2027-01-01': 52, '2027-01-02': 52,
+    '2027-01-03': 1, '2027-01-04': 1, '2027-01-10': 2, '2027-01-11': 2,
+};
+const fromIso = (text) => rng.fromInputValue(text);
+
+{
+    const misses = Object.entries(PLATFORM_WEEKS)
+        .filter(([text, week]) => cal.weekNumber(fromIso(text), { firstDay: 0, rule: 1 }) !== week);
+
+    check(
+        'FirstFullWeek from Sunday reproduces all 23 of the platform\'s measured getWeekOfYear answers',
+        misses.length === 0,
+        misses.map(([text]) => text).join(', '),
+    );
+}
+
+{
+    // ISO 8601 by the textbook construction — the Thursday of the date's week
+    // names the year — checked against the scheme for every day of nine years.
+    const isoReference = (date) => {
+        const thursday = cal.addDays(date, 3 - ((date.getDay() + 6) % 7));
+        const jan4 = new Date(thursday.getFullYear(), 0, 4);
+        const firstThursday = cal.addDays(jan4, 3 - ((jan4.getDay() + 6) % 7));
+
+        return Math.round((rng.dayNumber(thursday) - rng.dayNumber(firstThursday)) / 7) + 1;
+    };
+    let misses = 0;
+    let days = 0;
+
+    for (let date = day(2020, 1, 1); date.getFullYear() < 2029; date = cal.addDays(date, 1)) {
+        days += 1;
+        misses += cal.weekNumber(date, cal.ISO_WEEKS) === isoReference(date) ? 0 : 1;
+    }
+
+    check('ISO 8601 for every day from 2020 to 2028', misses === 0 && days === 3288, `${misses} of ${days} wrong`);
+}
+
+{
+    const usUser = { firstDay: 0, rule: 0 };
+
+    check(
+        'the measured user\'s own rule (FirstDay, Sunday): the week holding 1 January is week 1, December days included',
+        cal.weekNumber(day(2027, 1, 1), usUser) === 1 && cal.weekNumber(day(2026, 12, 27), usUser) === 1
+            && cal.weekNumber(day(2026, 12, 26), usUser) === 52 && cal.weekNumber(day(2027, 1, 3), usUser) === 2,
+        [day(2027, 1, 1), day(2026, 12, 27), day(2026, 12, 26), day(2027, 1, 3)].map((d) => cal.weekNumber(d, usUser)).join(','),
+    );
+}
+
+{
+    const sundayRow = (start) => Array.from({ length: 7 }, (_v, i) => cal.addDays(start, i));
+
+    check(
+        'ISO on a Sunday-first row takes its Thursday\'s week: 27 Dec 2026–2 Jan 2027 is 53, 3–9 Jan 2027 is 1',
+        cal.rowWeekNumber(sundayRow(day(2026, 12, 27)), cal.ISO_WEEKS) === 53
+            && cal.rowWeekNumber(sundayRow(day(2027, 1, 3)), cal.ISO_WEEKS) === 1,
+    );
+}
+
+check(
+    'weekNumbers reads user and iso, and anything else — null, unset, a typo — as hide',
+    cal.weekNumbering('user') === 'user' && cal.weekNumbering('iso') === 'iso'
+        && [null, undefined, '', 'ISO', 'show'].every((raw) => cal.weekNumbering(raw) === 'hide'),
+);
+
+check(
+    'the user\'s scheme is their first day and their rule; ISO is Monday and four days; hide is none',
+    cal.weekScheme('hide', mondayFirst) === null
+        && cal.weekScheme('iso', mondayFirst) === cal.ISO_WEEKS
+        && JSON.stringify(cal.weekScheme('user', mondayFirst)) === '{"firstDay":1,"rule":2}'
+        && JSON.stringify(cal.weekScheme('user', cal.toCalendarLocale({ firstDayOfWeek: 0, calendarWeekRule: 0 }))) === '{"firstDay":0,"rule":0}',
+);
+
+check(
+    'a rule the host does not publish, or publishes out of range, is FirstDay',
+    cal.toCalendarLocale({}).calendarWeekRule === 0 && cal.toCalendarLocale({ calendarWeekRule: 7 }).calendarWeekRule === 0
+        && cal.toCalendarLocale({ calendarWeekRule: 1 }).calendarWeekRule === 1,
+);
+
+{
+    const december = { start: day(2026, 12, 21), end: day(2026, 12, 22) };
+    const plainGrid = renderDeep(mount(december).element);
+    const iso = mount({ ...december, weekNumbers: 'iso' });
+    const isoGrid = renderDeep(iso.element);
+    const usGrid = renderDeep(mount({
+        ...december,
+        weekNumbers: 'user',
+        dateFormatting: { ...host.DATE_FORMATTING, firstDayOfWeek: 0, calendarWeekRule: 0 },
+    }).element);
+    const weeks = (markup) => (markup.match(/data-week="\d+"/g) || []).map((m) => m.replace(/\D/g, '')).join(',');
+
+    check('hide draws the 0.4.x grid: no week column at all', iso.props().weekScheme !== null
+        && !plainGrid.includes('DateRangePicker-weeknum') && !plainGrid.includes('is-numbered'));
+
+    check(
+        'ISO on the Monday-first rig: December 2026 is weeks 49–53, January 2027 53 and 1–4 (its sixth row holds no January day), each a row header',
+        weeks(isoGrid) === '49,50,51,52,53,53,1,2,3,4'
+            && isoGrid.includes('role="rowheader"') && isoGrid.includes('resx:DateRangePicker_WeekColumnFull'),
+        weeks(isoGrid),
+    );
+
+    check(
+        'the measured user\'s own settings (Sunday, FirstDay): the row holding 1 January 2027 is week 1 in both months',
+        weeks(usGrid) === '49,50,51,52,1,1,2,3,4,5,6',
+        weeks(usGrid),
+    );
+}
+
 /* ------------------------------------------ 0.5.0: through the bundle */
 
 const longest = mount({ maxLength: 7 });

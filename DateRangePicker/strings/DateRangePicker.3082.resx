@@ -401,4 +401,28 @@
   <data name="DateRangePicker_RangesNotLoaded" xml:space="preserve">
     <value>No se pudieron cargar los intervalos propios de {0}.</value>
   </data>
+  <data name="weekNumbers_Name" xml:space="preserve">
+    <value>Números de semana</value>
+  </data>
+  <data name="weekNumbers_Desc" xml:space="preserve">
+    <value>Un número de semana junto a cada semana del calendario. «Configuración del usuario» cuenta las semanas como el formato de fecha del usuario; ISO 8601 cuenta semanas de lunes, con la semana 1 que contiene el primer jueves del año, sea cual sea ese formato.</value>
+  </data>
+  <data name="weekNumbers_Hide" xml:space="preserve">
+    <value>Ocultar</value>
+  </data>
+  <data name="weekNumbers_User" xml:space="preserve">
+    <value>Configuración del usuario</value>
+  </data>
+  <data name="weekNumbers_Iso" xml:space="preserve">
+    <value>ISO 8601</value>
+  </data>
+  <data name="DateRangePicker_WeekColumn" xml:space="preserve">
+    <value>Sem.</value>
+  </data>
+  <data name="DateRangePicker_WeekColumnFull" xml:space="preserve">
+    <value>Número de semana</value>
+  </data>
+  <data name="DateRangePicker_WeekNumber" xml:space="preserve">
+    <value>Semana {0}</value>
+  </data>
 </root>

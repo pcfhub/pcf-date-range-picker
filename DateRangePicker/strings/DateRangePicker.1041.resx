@@ -401,4 +401,28 @@
   <data name="DateRangePicker_RangesNotLoaded" xml:space="preserve">
     <value>{0} の独自の範囲を読み込めませんでした。</value>
   </data>
+  <data name="weekNumbers_Name" xml:space="preserve">
+    <value>週番号</value>
+  </data>
+  <data name="weekNumbers_Desc" xml:space="preserve">
+    <value>カレンダーの各週の横に週番号を表示します。「ユーザーの設定」はユーザーの日付形式どおりに週を数え、ISO 8601 は形式にかかわらず月曜始まりで、その年最初の木曜日を含む週を第 1 週として数えます。</value>
+  </data>
+  <data name="weekNumbers_Hide" xml:space="preserve">
+    <value>表示しない</value>
+  </data>
+  <data name="weekNumbers_User" xml:space="preserve">
+    <value>ユーザーの設定</value>
+  </data>
+  <data name="weekNumbers_Iso" xml:space="preserve">
+    <value>ISO 8601</value>
+  </data>
+  <data name="DateRangePicker_WeekColumn" xml:space="preserve">
+    <value>週</value>
+  </data>
+  <data name="DateRangePicker_WeekColumnFull" xml:space="preserve">
+    <value>週番号</value>
+  </data>
+  <data name="DateRangePicker_WeekNumber" xml:space="preserve">
+    <value>第 {0} 週</value>
+  </data>
 </root>

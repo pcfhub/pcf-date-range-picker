@@ -64,6 +64,7 @@
         ranges: '',
         minLength: '',
         maxLength: '',
+        weekNumbers: 'hide',
         startSecurity: 'none',
         endSecurity: 'none',
         startError: false,
@@ -164,6 +165,7 @@
             ranges: state.ranges === '' ? null : state.ranges,
             minLength: state.minLength === '' ? null : Number(state.minLength),
             maxLength: state.maxLength === '' ? null : Number(state.maxLength),
+            weekNumbers: state.weekNumbers,
             startSecurity: state.startSecurity,
             endSecurity: state.endSecurity,
             startError: state.startError,
@@ -171,7 +173,9 @@
             visible: state.visible,
             disabled: state.disabled,
             rtl: state.rtl,
-            dateFormatting: state.culture === 'withheld' ? null : undefined,
+            // Only when withheld: an `undefined` here overwrote the rig's
+            // Monday-first culture, so "from the host" drew Sunday-first.
+            ...(state.culture === 'withheld' ? { dateFormatting: null } : {}),
             formatLocale: FORMAT_LOCALES[state.locale] || 'en-US',
             // A missing key renders as the key itself rather than as blank, so
             // the gap is visible on the page instead of being a silent hole.
@@ -300,6 +304,7 @@
         wire('ranges', 'ranges', value);
         wire('minLength', 'minLength', value);
         wire('maxLength', 'maxLength', value);
+        wire('weekNumbers', 'weekNumbers', value);
         wire('startSecurity', 'startSecurity', value);
         wire('endSecurity', 'endSecurity', value);
         wire('theme', 'theme', value);
@@ -345,6 +350,7 @@
     el('ranges').value = state.ranges;
     el('minLength').value = state.minLength;
     el('maxLength').value = state.maxLength;
+    el('weekNumbers').value = state.weekNumbers;
     el('sameDay').value = state.sameDay;
     el('duration').value = state.duration;
     el('format').value = state.format;

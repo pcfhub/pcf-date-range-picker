@@ -401,4 +401,28 @@
   <data name="DateRangePicker_RangesNotLoaded" xml:space="preserve">
     <value>Die eigenen Bereiche in {0} konnten nicht geladen werden.</value>
   </data>
+  <data name="weekNumbers_Name" xml:space="preserve">
+    <value>Kalenderwochen</value>
+  </data>
+  <data name="weekNumbers_Desc" xml:space="preserve">
+    <value>Eine Kalenderwoche neben jeder Woche des Kalenders. „Einstellungen des Benutzers“ zählt die Wochen wie das Datumsformat des Benutzers; ISO 8601 zählt Wochen ab Montag, Woche 1 mit dem ersten Donnerstag des Jahres, unabhängig vom Format.</value>
+  </data>
+  <data name="weekNumbers_Hide" xml:space="preserve">
+    <value>Ausblenden</value>
+  </data>
+  <data name="weekNumbers_User" xml:space="preserve">
+    <value>Einstellungen des Benutzers</value>
+  </data>
+  <data name="weekNumbers_Iso" xml:space="preserve">
+    <value>ISO 8601</value>
+  </data>
+  <data name="DateRangePicker_WeekColumn" xml:space="preserve">
+    <value>KW</value>
+  </data>
+  <data name="DateRangePicker_WeekColumnFull" xml:space="preserve">
+    <value>Kalenderwoche</value>
+  </data>
+  <data name="DateRangePicker_WeekNumber" xml:space="preserve">
+    <value>KW {0}</value>
+  </data>
 </root>

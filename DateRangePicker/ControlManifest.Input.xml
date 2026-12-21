@@ -244,6 +244,26 @@
               usage="input"
               required="false" />
 
+    <!--
+      Week numbers down the side of each month. `hide` is the default, so an
+      installation is unchanged. `user` counts by the user's own date settings
+      (`firstDayOfWeek` and `calendarWeekRule`); `iso` by ISO 8601 whatever
+      they say. Never through `context.formatting.getWeekOfYear`: measured on a
+      form (0.4.9's probe, SPEC.md) it answers FirstFullWeek-from-Sunday — not
+      ISO, as Learn says, and not the user's rule.
+    -->
+    <property name="weekNumbers"
+              display-name-key="weekNumbers_Name"
+              description-key="weekNumbers_Desc"
+              of-type="Enum"
+              usage="input"
+              required="false"
+              default-value="hide">
+      <value name="hide" display-name-key="weekNumbers_Hide">hide</value>
+      <value name="user" display-name-key="weekNumbers_User">user</value>
+      <value name="iso" display-name-key="weekNumbers_Iso">iso</value>
+    </property>
+
     <resources>
       <code path="index.ts" order="1" />
       <css path="css/DateRangePicker.css" order="1" />

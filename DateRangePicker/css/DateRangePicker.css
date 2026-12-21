@@ -463,6 +463,15 @@
     min-width: 464px;
 }
 
+/* With week numbers each month is a 28px column wider, and so is the view. */
+.DateRangePicker-popover .DateRangePicker-calendar--picking.is-numbered {
+    min-width: 252px;
+}
+
+.DateRangePicker-popover .DateRangePicker-calendar--picking.is-two.is-numbered {
+    min-width: 520px;
+}
+
 .DateRangePicker-popover .DateRangePicker-picker-year {
     display: flex;
     align-items: center;
@@ -522,6 +531,29 @@
 .DateRangePicker-popover .DateRangePicker-week {
     display: grid;
     grid-template-columns: repeat(7, 32px);
+}
+
+/*
+ * Week numbers: a narrow column before the days, quieter than a day — it is a
+ * label, not something to press — and on the inline-start side, so it moves
+ * to the right under RTL with the rest of the grid.
+ */
+.DateRangePicker-popover .DateRangePicker-grid.is-numbered .DateRangePicker-week {
+    grid-template-columns: 28px repeat(7, 32px);
+}
+
+.DateRangePicker-popover .DateRangePicker-weeknum {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    font-size: var(--fontSizeBase200, 12px);
+    color: var(--colorNeutralForeground3, #616161);
+    font-variant-numeric: tabular-nums;
+}
+
+.DateRangePicker-popover .DateRangePicker-weekday.DateRangePicker-weeknum {
+    height: 28px;
 }
 
 .DateRangePicker-popover .DateRangePicker-weekday {
@@ -839,6 +871,14 @@
 
     .DateRangePicker-popover .DateRangePicker-week {
         grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+
+    .DateRangePicker-popover .DateRangePicker-grid.is-numbered .DateRangePicker-week {
+        grid-template-columns: 28px repeat(7, minmax(0, 1fr));
+    }
+
+    .DateRangePicker-popover .DateRangePicker-weeknum {
+        height: 40px;
     }
 
     .DateRangePicker-popover .DateRangePicker-cell {
