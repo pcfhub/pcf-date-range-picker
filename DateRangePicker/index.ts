@@ -3,6 +3,8 @@ import { IInputs, IOutputs } from './generated/ManifestTypes';
 import { DateRangePickerControl, IProps } from './components/DateRangePickerControl';
 import { formatTimeOfDay, isFiscal, parsePresets, toCalendarLocale } from './calendar';
 import { OrganisationReader, fiscalSetting, readFiscalMonth } from './fiscal';
+// Throwaway with probe.ts: deleted before 0.5.0 is written.
+import { probe } from './probe';
 import {
     ColumnShape,
     OffsetFor,
@@ -102,6 +104,8 @@ export class DateRangePicker implements ComponentFramework.ReactControl<IInputs,
     }
 
     public updateView(context: ComponentFramework.Context<IInputs>): React.ReactElement {
+        probe(context);
+
         const start = context.parameters.startDate;
         const end = context.parameters.endDate;
 
