@@ -7,6 +7,15 @@ appliesTo: ">=0.2.0"
 
 # Migration
 
+## 0.4.x → 0.5.0
+
+**Nothing to do, and nothing changes until you set something.** Every 0.4.x
+property keeps its name, type and default. Four are new, and a control
+already on a form gets them unset: **Ranges of your own** (none),
+**Shortest range, in days** and **Longest range, in days** (no limit), and
+**Week numbers** (*Hide*). The calendar, the rail and the requests the
+control makes are as they were until one of them is set.
+
 ## 0.3.x → 0.4.1
 
 **Nothing to do.** Every 0.3.x property keeps its name, type and default, and

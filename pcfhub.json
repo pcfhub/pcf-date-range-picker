@@ -3,7 +3,7 @@
     "slug": "pcf-date-range-picker",
     "name": "Date Range Picker",
     "tagline": "Pick a start and end date — with times, on a Date and Time column — as one range, on a two-month calendar.",
-    "summary": "One field for a start date and an end date. Open it and a two-month calendar appears: click the first day, click the last, and both dates are written to their own Dataverse columns.\n\n- Quick ranges such as the last 7 days, this month or next month, chosen by the maker\n- Reads each column's behaviour, so users in different time zones see the day they picked\n- On Date and Time columns, a time for each end of the range",
+    "summary": "One field for a start date and an end date. Open it and a two-month calendar appears: click the first day, click the last, and both dates are written to their own Dataverse columns.\n\n- Quick ranges such as the last 7 days, this month or next month, chosen by the maker\n- Ranges of your own, such as this sprint, and a shortest or longest range\n- Week numbers, by the user's settings or ISO 8601\n- Reads each column's behaviour, so users in different time zones see the day they picked\n- On Date and Time columns, a time for each end of the range",
     "category": "input",
     "hosts": [
         "canvas",
@@ -66,7 +66,11 @@
                     "presets": "today,last7,last30,thisMonth,next7,next30",
                     "minDays": null,
                     "maxDays": null,
-                    "fiscalYearStart": "jan"
+                    "fiscalYearStart": "jan",
+                    "ranges": null,
+                    "minLength": null,
+                    "maxLength": null,
+                    "weekNumbers": "hide"
                 },
                 "isDefault": true
             },
@@ -85,7 +89,11 @@
                     "presets": "today,last7,thisMonth",
                     "minDays": null,
                     "maxDays": null,
-                    "fiscalYearStart": "jan"
+                    "fiscalYearStart": "jan",
+                    "ranges": null,
+                    "minLength": null,
+                    "maxLength": null,
+                    "weekNumbers": "hide"
                 }
             },
             {
@@ -103,7 +111,11 @@
                     "presets": "",
                     "minDays": null,
                     "maxDays": null,
-                    "fiscalYearStart": "jan"
+                    "fiscalYearStart": "jan",
+                    "ranges": null,
+                    "minLength": null,
+                    "maxLength": null,
+                    "weekNumbers": "hide"
                 }
             },
             {
@@ -121,7 +133,11 @@
                     "presets": "today,thisWeek,thisMonth",
                     "minDays": null,
                     "maxDays": null,
-                    "fiscalYearStart": "jan"
+                    "fiscalYearStart": "jan",
+                    "ranges": null,
+                    "minLength": null,
+                    "maxLength": null,
+                    "weekNumbers": "hide"
                 }
             },
             {
@@ -139,7 +155,11 @@
                     "presets": "",
                     "minDays": null,
                     "maxDays": null,
-                    "fiscalYearStart": "jan"
+                    "fiscalYearStart": "jan",
+                    "ranges": null,
+                    "minLength": null,
+                    "maxLength": null,
+                    "weekNumbers": "hide"
                 }
             },
             {
@@ -157,7 +177,11 @@
                     "presets": "thisMonth,next7,next30",
                     "minDays": null,
                     "maxDays": null,
-                    "fiscalYearStart": "jan"
+                    "fiscalYearStart": "jan",
+                    "ranges": null,
+                    "minLength": null,
+                    "maxLength": null,
+                    "weekNumbers": "hide"
                 }
             },
             {
@@ -175,7 +199,11 @@
                     "presets": "today,last7,last30,thisMonth,next7,next30",
                     "minDays": null,
                     "maxDays": null,
-                    "fiscalYearStart": "jan"
+                    "fiscalYearStart": "jan",
+                    "ranges": null,
+                    "minLength": null,
+                    "maxLength": null,
+                    "weekNumbers": "hide"
                 }
             },
             {
@@ -192,7 +220,33 @@
                     "presets": "lastFiscalQuarter,thisFiscalQuarter,fiscalYearToDate,thisQuarter,last90",
                     "minDays": -365,
                     "maxDays": 0,
-                    "fiscalYearStart": "apr"
+                    "fiscalYearStart": "apr",
+                    "ranges": null,
+                    "minLength": null,
+                    "maxLength": null,
+                    "weekNumbers": "hide"
+                }
+            },
+            {
+                "slug": "sprints-and-weeks",
+                "name": "Sprints and week numbers",
+                "description": "Ranges of your own: this sprint and last sprint, two weeks from 5 January 2026, counted from today. ISO week numbers, and at most fourteen days picked by hand: after the first click, days that would make it longer are greyed out.",
+                "props": {
+                    "startDate": null,
+                    "endDate": null,
+                    "minDate": null,
+                    "maxDate": null,
+                    "sameDay": "allow",
+                    "duration": "show",
+                    "time": "auto",
+                    "presets": "thisWeek,lastWeek",
+                    "minDays": null,
+                    "maxDays": null,
+                    "fiscalYearStart": "jan",
+                    "ranges": "[{\"label\":\"This sprint\",\"from\":\"2026-01-05\",\"every\":14},{\"label\":\"Last sprint\",\"from\":\"2026-01-05\",\"every\":14,\"offset\":-1}]",
+                    "minLength": null,
+                    "maxLength": 14,
+                    "weekNumbers": "iso"
                 }
             }
         ]

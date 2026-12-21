@@ -73,13 +73,30 @@ old names needs re-binding.
 
 ## Can I add my own quick range?
 
-From the list, yes. Since 0.4.1 it has any number of days back or ahead
-(`last90`, `next14`, any count up to 366), weeks, quarters, years, *to date*
-ranges and the fiscal year. The [API reference](api) has every token. Set
-**Quick ranges** to the comma-separated list you want, in any order, or to an
-empty string for none. A range with a name and a start of your own, such as
-"the current sprint", is not configurable. It belongs in a business rule or a
-canvas formula that sets the two variables directly.
+Yes, two ways. **Quick ranges** picks built-in ones from a list: any number
+of days back or ahead (`last90`, `next14`, any count up to 366), weeks,
+quarters, years, *to date* ranges and the fiscal year. The
+[API reference](api) has every token.
+
+From 0.5.0, **Ranges of your own** adds ranges with your own names above
+them: fixed dates ("Year-end freeze"), a repeating period from a start day
+("This sprint", "Last sprint"), or a built-in token under your own label. It
+takes a short JSON list, or the name of a web resource holding a longer one;
+the [API reference](api) has the format.
+
+## Can I limit how long a range is?
+
+From 0.5.0, yes. **Shortest range, in days** and **Longest range, in days**
+take a number of days, both ends counted. Once the first day is picked, the
+days that would break the limit are greyed out, and a typed or quick range
+that breaks it is refused with a message.
+
+## Can it show week numbers?
+
+From 0.5.0, yes: set **Week numbers** to *The user's settings* or *ISO 8601*.
+The first numbers weeks the way the user's own date format does; the second
+by ISO 8601 for everyone, which is what most of Europe uses. The default
+shows none.
 
 ## Where does the fiscal year start?
 

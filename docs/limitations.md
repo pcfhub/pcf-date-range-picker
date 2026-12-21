@@ -37,13 +37,32 @@ order: 7
   own `<input type="date">`, so they look and behave like the operating
   system's.
 
-- **Quick ranges come from a list, and none of them is labelled by you.**
-  `presets` picks from the tokens in the [API reference](api), which cover
-  days (any `lastN` or `nextN` up to 366), weeks, months, quarters, years and
-  the fiscal year. A range with a fixed start and a name of your own, such as
-  "the current sprint", is not configurable. It belongs in a business rule or a
-  canvas formula that sets the columns. Unknown tokens are ignored rather than
-  treated as an error, so a typo costs one button rather than the rail.
+- **Built-in quick ranges come from a list.** `presets` picks from the tokens
+  in the [API reference](api), which cover days (any `lastN` or `nextN` up to
+  366), weeks, months, quarters, years and the fiscal year. Unknown tokens are
+  ignored rather than treated as an error, so a typo costs one button rather
+  than the rail.
+
+- **Ranges of your own are fixed, repeating or a relabelled token.** From
+  0.5.0 `ranges` adds up to 20 named ranges: two fixed days, a run of
+  equal periods from a start day (a sprint), or a built-in token under your
+  own label. A range counted from something other than today and the calendar,
+  such as the record's own dates or a holiday calendar, is not configurable;
+  that is a business rule. A label in several languages falls back to English
+  (`1033`), then to the lowest language code, not to the one written first,
+  because a JSON object's numeric keys come back in numeric order.
+
+- **A long list of ranges lives in a web resource.** A model-driven form
+  refuses a typed property value over 100 characters, so more than a range or
+  two has to be a web resource, named in `ranges`. It is fetched once per page
+  and must be published; an unpublished change is not seen. A canvas app runs
+  off the environment's address and cannot fetch a web resource by name, so
+  there `ranges` has to hold the list itself (a formula has no 100-character
+  limit).
+
+- **A range's length is counted in calendar days.** `minLength` and
+  `maxLength` count both ends, every day of the week alike. Working days,
+  weekends and holidays are not modelled.
 
 - **The fiscal year has a start month, and quarters of three months.** `org`
   reads the start month from the organisation's Fiscal Year Settings, and a
@@ -60,9 +79,14 @@ order: 7
   settings — a canvas app, or `npm start` — falls back to Sunday-first English
   column headers while every date shown still uses the platform's own formatting.
 
-- **No week numbers.** The month heading jumps to any month and year, and the
-  arrows page one month at a time (`Page Up` and `Page Down` from the
-  keyboard, with `Shift` for a year). There is no week-number column.
+- **Week numbers are the control's own count, and one number to a row.**
+  From 0.5.0 `weekNumbers` shows them by the user's date settings or by
+  ISO 8601. They are not the platform's `getWeekOfYear`, which on a form
+  answered neither (it counts from the first full week, from Sunday). The
+  platform's own date picker shows no week numbers, so there is nothing on the
+  form to differ from. A week that crosses the new year has one number: under
+  the "week holding 1 January" rule its December days are week 1 of the new
+  year, where .NET's own count would call them week 53 of the old.
 
 - **Rolling bounds count whole days from the device's today.** `minDays` and
   `maxDays` move with the date, and they move at the device's midnight, not

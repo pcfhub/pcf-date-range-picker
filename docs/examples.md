@@ -64,6 +64,32 @@ instead (next example). In a canvas app either kind can also be a formula, such
 as `DateAdd(Today(), 90, TimeUnit.Days)`.
 :::
 
+## A sprint review, with week numbers
+
+A team that works in two-week sprints from 5 January 2026 wants the current
+and previous sprint one click away, at most a sprint picked by hand, and ISO
+week numbers, because that is what the team's planning board shows.
+
+| Property | Value |
+| --- | --- |
+| Quick ranges | `thisWeek,lastWeek` |
+| Ranges of your own | `pcfhub_sprints.json`, a web resource holding the list below |
+| Longest range, in days | `14` |
+| Week numbers | ISO 8601 |
+
+```json
+[
+  { "label": "This sprint", "from": "2026-01-05", "every": 14 },
+  { "label": "Last sprint", "from": "2026-01-05", "every": 14, "offset": -1 }
+]
+```
+
+On 21 December 2026, **This sprint** is 21 December to 3 January and **Last
+sprint** 7 to 20 December. Picking by hand, a first click on the 21st greys out
+every day past 3 January. The list is in a web resource because the form
+refuses a typed value over 100 characters; on a canvas screen it can be typed
+into the property itself.
+
 ## A reporting period, by fiscal quarter, within the last year
 
 A report filter that should offer the organisation's own fiscal periods, and
