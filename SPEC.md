@@ -1302,6 +1302,80 @@ fix needed a new number. The tag goes from 0.3.4 to 0.4.1, as 0.3.2 went to
   This is written into the limitations rather than converted, because the
   calendar's today has always worked this way.
 
+## 0.5.0 — week numbers, ranges of your own, a range's length
+
+Picked by the thirty-fifth demand survey (21 December 2026). Over 39 days on the
+hub this control gained 26 downloads (41 → 67, third overall), more than twice
+the next control and six times the median. Its own limitations page named two
+of the three gaps:
+- "No week numbers";
+- "Quick ranges come from a list, and none of them is labelled by you" — "the
+  current sprint" was the example it gave;
+- and a paid competitor (Craftware's date range picker) limits a range's
+  shortest and longest length, which this control did not.
+
+### What must be measured first — probe 0.4.9
+
+0.4.9 is a probe build and is never tagged. It ships no manifest change: only
+`DateRangePicker/probe.ts` and two lines in `index.ts`, which park `settings()`
+and `weeks()` on `window.__pcfDateRangeProbe` and log one snapshot. Both calls
+return their answers. Imported to `cll365` (`--environment
+https://cll365.crm.dynamics.com/`; `pac` was signed in to `vibe-cll`) on
+21 December 2026.
+
+1. **Is `context.formatting.getWeekOfYear` there on a form, and what does it
+   answer?** Learn says "the ISO week number", in model-driven and canvas apps.
+   `weeks()` asks it for 23 days either side of four year boundaries, beside
+   ISO 8601, .NET's `GetWeekOfYear` under the user's own rule, and .NET under
+   the ISO rule — the three disagree somewhere in that list.
+2. **What are the test user's `calendarWeekRule` and `firstDayOfWeek`?** The
+   typings declare `calendarWeekRule: number`; nothing in this repository has
+   read it.
+3. **Does `getWeekOfYear` read a `Date`'s local or UTC half?** Each day is asked
+   at local midnight, noon and 23:30, and at UTC midnight.
+4. **What does the platform's own date control show?** Whether a model-driven
+   form's date picker has week numbers at all, so this one agrees with it or
+   says why not.
+
+**Answers: not yet taken** — waiting on a signed-in browser on the test form.
+
+### Built before the probe answered
+
+Ranges of your own and the length limits rest on nothing the probe asks, so
+they were written first; week numbers are not started.
+
+- **`ranges`** (`SingleLine.Text`): a JSON list, inline or in a web resource
+  (`lib/config-source`, adopted; a model-driven form refuses a static value
+  over 100 characters, measured by pcf-code-editor). Three shapes: a fixed
+  pair; a repeating period, `every` days from `from`, `offset` periods away
+  from the one holding today; a built-in token under the maker's label. A label
+  is text or texts keyed by language code: the user's, else `1033`, else the
+  lowest — **not "the first written"**, because a JSON object's integer-like
+  keys come back in numeric order (the suite caught it). Shown before the
+  built-in ones, in the order written; at most 20. A bad entry is skipped and
+  counted, and the rail says so once.
+- **A fiscal token under a label reads the organisation** as a fiscal token
+  does. From a web resource the read waits until the list is known to hold
+  one.
+- **`minLength`, `maxLength`** (`Whole.None`): days counted inclusively — the
+  duration line's count. Unset, zero, negative or fractional is no limit. A
+  pair outside them is `TooShort` / `TooLong`, not written, and the message
+  carries the number. While a selection is open the calendar marks the days
+  that would break them **`aria-disabled`, never `disabled`**: the anchor
+  itself can be one (a single day under a two-day minimum), and a disabled
+  button under the focus drops it to the page.
+- **Checked in the harness page with real clicks** (21 December 2026): with a
+  7-day maximum, a first click on 23 December left 17–29 December open and the
+  rest `aria-disabled`, focus on the 23rd and no `disabled` attribute; a click
+  on the 31st kept the selection open; the 27th committed 23–27 December and
+  cleared the marking. *This sprint* (14 days from 5 January 2026) resolved to
+  21 December – 3 January and was refused under the 7-day maximum, "A range
+  here can be at most 7 days long."
+- **The suite:** 170 assertions, up from 136. Mutation-tested, each caught:
+  the length counted exclusively (4 failures), in one direction only (2), zero
+  read as a limit (1), periods truncated toward zero (1), no English fallback
+  for a label (1), no cap of twenty (1).
+
 ## Still open
 Everything here is **Not verified** in the strict sense: read-correct against
 the real typings, compiled, and asserted as far as a rig without a browser can
