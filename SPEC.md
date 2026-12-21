@@ -1463,6 +1463,36 @@ they were written first, while the probe waited for a signed-in browser.
   FirstFullWeek week 1 counted from 1 January, a row labelled by its first
   day.
 
+### 0.5.0 on the form — 21 December 2026
+
+Imported unmanaged into cll365 over the probe (`customcontrol` 0.5.0, the
+bundle web resource replaced at 20:48Z), on the account Information form's
+**Period** control (Date Only `cll_startdate` / `cll_enddate`, nine quick
+ranges, bounds −30/+90), English user, Sunday weeks, `calendarWeekRule` 0.
+
+- **Nothing set, nothing changed:** the same rail and calendar as 0.4.1, no
+  week column.
+- **Then `weekNumbers` `user`, `ranges` inline**
+  (`[{"label":"This sprint","from":"2026-01-05","every":14}]`, 57 characters)
+  **and `maxLength` 14**, written into the form's three form-factor entries
+  and published:
+  - The week column read 49, 50, 51, 52, 1 down December 2026 (the sixth row
+    empty) and 1–6 down January 2027, each a `rowheader` "Week N", exactly
+    the suite's numbers for the measured user's scheme. The popover opened
+    above the field, 687 × 477.
+  - *This sprint* headed the rail and wrote 21 December – 3 January to both
+    columns, "14 days", `aria-pressed`. *Next 14 days* was pressed beside it:
+    today the two are the same range, and both say so.
+  - A first click on 21 December left 8 December – 3 January open (27 days)
+    and 35 days `aria-disabled` and struck through; no `disabled` attribute,
+    focus on the 21st.
+- **Put back:** the three properties removed and published (the form XML
+  compared equal to what it was), the record reloaded unsaved — both columns
+  still empty, `modifiedon` 31 October.
+- **Not walked on the form:** `ranges` naming a web resource (the loader is
+  the template's, tested in the suite with a stubbed fetch, and the probe
+  measured `page.getClientUrl`), `iso`, and a canvas app.
+
 ## Still open
 Everything here is **Not verified** in the strict sense: read-correct against
 the real typings, compiled, and asserted as far as a rig without a browser can
