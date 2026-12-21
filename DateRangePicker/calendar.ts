@@ -10,6 +10,10 @@
  */
 
 import { dayNumber, isSameDay } from './range';
+import { ISO_WEEKS, WeekRule, WeekScheme, rowWeekNumber, weekNumber } from './lib/week-numbers/weeks';
+
+export { ISO_WEEKS, rowWeekNumber, weekNumber };
+export type { WeekRule, WeekScheme };
 
 /** Sunday is 0, matching `UserSettings.dateFormattingInfo.firstDayOfWeek`. */
 export type DayOfWeek = 0 | 1 | 2 | 3 | 4 | 5 | 6;
@@ -55,9 +59,6 @@ export interface CalendarLocale {
      */
     calendarWeekRule: WeekRule;
 }
-
-/** .NET's `CalendarWeekRule`: FirstDay, FirstFullWeek, FirstFourDayWeek. */
-export type WeekRule = 0 | 1 | 2;
 
 /**
  * What a host that publishes no `dateFormattingInfo` gets.
@@ -263,7 +264,8 @@ export function startOfWeek(date: Date, locale: CalendarLocale): Date {
  * .NET's FirstFullWeek-from-Sunday on all 23 days asked — ISO on 8, and the
  * user's own rule on none. The platform's own date picker shows no week
  * numbers at all, so there is no number on the form to agree with, and the
- * two schemes a user can name are counted here.
+ * two schemes a user can name are counted by the template's
+ * `lib/week-numbers`, adopted for 0.5.0.
  */
 export type WeekNumbering = 'hide' | 'user' | 'iso';
 
@@ -272,75 +274,12 @@ export function weekNumbering(raw: unknown): WeekNumbering {
     return raw === 'user' || raw === 'iso' ? raw : 'hide';
 }
 
-/** A week scheme: the day weeks start on, and which week is the year's first. */
-export interface WeekScheme {
-    firstDay: DayOfWeek;
-    rule: WeekRule;
-}
-
-/** ISO 8601 is Monday weeks and the first week with four days in the year. */
-export const ISO_WEEKS: WeekScheme = { firstDay: 1, rule: 2 };
-
 export function weekScheme(numbering: WeekNumbering, locale: CalendarLocale): WeekScheme | null {
     if (numbering === 'iso') {
         return ISO_WEEKS;
     }
 
     return numbering === 'user' ? { firstDay: locale.firstDayOfWeek, rule: locale.calendarWeekRule } : null;
-}
-
-function schemeWeekStart(date: Date, firstDay: DayOfWeek): Date {
-    return addDays(date, -((date.getDay() - firstDay + 7) % 7));
-}
-
-/**
- * The number of the week `date` falls in, under `scheme` — a whole week to a
- * number, never split across two years.
- *
- * The week's year is decided by the rule, and every day of the week takes it:
- *
- *   - **0, FirstDay**: the week holding 1 January is week 1, so its December
- *     days are week 1 too.
- *   - **1, FirstFullWeek**: the first week wholly in the year is week 1, and
- *     the days before it belong to the last week of the year before.
- *   - **2, FirstFourDayWeek**: the week with four or more days in the year —
- *     the one holding 4 January — is week 1. With Monday weeks, ISO 8601.
- *
- * .NET's `GetWeekOfYear` differs under 0 and 2 for days at the year's edge:
- * it counts inside the date's own calendar year, so 31 December is never
- * week 1, and one week can carry two numbers. A calendar row is one week, and
- * shows one number. Under 1 the two agree — and so this function reproduces
- * all 23 of the platform's measured answers with Sunday weeks.
- */
-export function weekNumber(date: Date, scheme: WeekScheme): number {
-    const start = schemeWeekStart(date, scheme.firstDay);
-    const year = scheme.rule === 0
-        ? addDays(start, 6).getFullYear()
-        : scheme.rule === 1
-            ? start.getFullYear()
-            : addDays(start, 3).getFullYear();
-    const first = scheme.rule === 0
-        ? schemeWeekStart(new Date(year, 0, 1), scheme.firstDay)
-        : scheme.rule === 1
-            ? schemeWeekStart(new Date(year, 0, 7), scheme.firstDay)
-            : schemeWeekStart(new Date(year, 0, 4), scheme.firstDay);
-
-    return Math.round((dayNumber(start) - dayNumber(first)) / 7) + 1;
-}
-
-/**
- * The number a calendar row shows. The row starts on the locale's first day,
- * which ISO's Monday need not be: a Sunday-first row is Sunday in one ISO week
- * and Monday to Saturday in the next. It takes the number of its day four
- * along from the scheme's first day — ISO's Thursday — which always lies in
- * the week holding most of the row, and under the user's own settings, where
- * the row *is* a week, is simply in it.
- */
-export function rowWeekNumber(row: Date[], scheme: WeekScheme): number {
-    const marker = (scheme.firstDay + 3) % 7;
-    const day = row.find((date) => date.getDay() === marker) ?? row[0];
-
-    return weekNumber(day, scheme);
 }
 
 export interface CalendarDay {
