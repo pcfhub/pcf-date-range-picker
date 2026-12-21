@@ -1429,6 +1429,40 @@ they were written first, while the probe waited for a signed-in browser.
   read as a limit (1), periods truncated toward zero (1), no English fallback
   for a label (1), no cap of twenty (1).
 
+### Week numbers, built on the answers
+
+- **`weekNumbers`** (Enum `hide` | `user` | `iso`, default `hide`): a
+  `rowheader` before each week ("Week 52"), a `columnheader` over them, no tab
+  stop, nothing in a row that holds no day of the month. The grid becomes
+  `28px repeat(7, 32px)`, the two-month view 520px wide; under 480px the days
+  share what is left.
+- **Counted by the control, never by `getWeekOfYear`** — the answers above.
+  `user` is `dateFormattingInfo.firstDayOfWeek` with `calendarWeekRule` (read
+  in `toCalendarLocale`, 0 where it is missing or out of range); `iso` is
+  Monday and rule 2. One number to a row: the rule gives the whole week a
+  year (FirstDay the year of its last day, FirstFullWeek of its first,
+  FirstFourDayWeek of its fourth), where .NET would number a week that crosses
+  31 December twice. ISO on a row that does not start on Monday is the
+  number of the row's Thursday.
+- **The arithmetic is the template's** `lib/week-numbers` (`_template`
+  87347f9), written here and lifted before release; `calendar.ts` keeps the
+  input and the scheme.
+- **The harness had been lying about its culture.** "Monday-first, from the
+  host" drew Sunday-first: `dateFormatting: undefined` in the page's options
+  overwrote the rig's default. Fixed in `dev/harness.js`; the rig's culture
+  gains German's `calendarWeekRule` 2.
+- **Checked in the harness page** (21 December 2026): ISO on the Monday-first
+  culture reads 49–53 down December 2026 and 53, 1–4 down January 2027, each
+  row header named "Week N"; the column holds at 375px.
+- **The suite:** 180 assertions. The platform's 23 measured answers
+  reproduced under FirstFullWeek/Sunday; ISO for every day of 2020–2028
+  against the textbook construction; the measured user's FirstDay/Sunday
+  around 1 January 2027; ISO on a Sunday-first row; the grid's numbers under
+  `hide`, `iso` and the measured user's scheme. Mutation-tested, each caught:
+  FirstDay taking the week's start year, FirstFourDayWeek taking it, a
+  FirstFullWeek week 1 counted from 1 January, a row labelled by its first
+  day.
+
 ## Still open
 Everything here is **Not verified** in the strict sense: read-correct against
 the real typings, compiled, and asserted as far as a rig without a browser can
