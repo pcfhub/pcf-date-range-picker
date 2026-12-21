@@ -368,4 +368,37 @@
   <data name="fiscalYearStart_Dec" xml:space="preserve">
     <value>diciembre</value>
   </data>
+  <data name="ranges_Name" xml:space="preserve">
+    <value>Intervalos propios</value>
+  </data>
+  <data name="ranges_Desc" xml:space="preserve">
+    <value>Intervalos rápidos con su propio nombre, como lista JSON o como el nombre de un recurso web que la contenga (un formulario admite aquí 100 caracteres como máximo). Cada entrada es un label con from y to (aaaa-mm-dd), un label con from y every (un periodo que se repite, en días) o un label con preset (un atajo integrado). Se muestran antes de los integrados.</value>
+  </data>
+  <data name="minLength_Name" xml:space="preserve">
+    <value>Intervalo más corto, en días</value>
+  </data>
+  <data name="minLength_Desc" xml:space="preserve">
+    <value>Los días mínimos que puede abarcar un intervalo, contando ambos extremos: 1 es un solo día, 7 una semana entera. Vacío para ningún límite.</value>
+  </data>
+  <data name="maxLength_Name" xml:space="preserve">
+    <value>Intervalo más largo, en días</value>
+  </data>
+  <data name="maxLength_Desc" xml:space="preserve">
+    <value>Los días máximos que puede abarcar un intervalo, contando ambos extremos: 14 son dos semanas. Al elegir el primer día, los días que darían un intervalo más largo se marcan como no disponibles. Vacío para ningún límite.</value>
+  </data>
+  <data name="DateRangePicker_TooShort" xml:space="preserve">
+    <value>Aquí un intervalo debe durar al menos {0} días.</value>
+  </data>
+  <data name="DateRangePicker_TooLong" xml:space="preserve">
+    <value>Aquí un intervalo puede durar como máximo {0} días.</value>
+  </data>
+  <data name="DateRangePicker_RangesUnreadable" xml:space="preserve">
+    <value>No se pudieron leer los intervalos propios: no son una lista JSON.</value>
+  </data>
+  <data name="DateRangePicker_RangesSkipped" xml:space="preserve">
+    <value>{0} de los intervalos propios no se pudieron leer y no se muestran.</value>
+  </data>
+  <data name="DateRangePicker_RangesNotLoaded" xml:space="preserve">
+    <value>No se pudieron cargar los intervalos propios de {0}.</value>
+  </data>
 </root>

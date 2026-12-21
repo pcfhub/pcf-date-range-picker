@@ -59,6 +59,11 @@
         behavior: '1',
         userOffset: '',
         presets: 'today,last7,last30,thisMonth,next7,next30',
+        /* 0.5.0: ranges of your own (inline JSON, or a name the page cannot
+           fetch), and the shortest and longest range in days (blank = none). */
+        ranges: '',
+        minLength: '',
+        maxLength: '',
         startSecurity: 'none',
         endSecurity: 'none',
         startError: false,
@@ -156,6 +161,9 @@
             behavior: state.behavior === 'none' ? undefined : Number(state.behavior),
             userOffset: state.userOffset === '' ? null : Number(state.userOffset),
             presets: state.presets,
+            ranges: state.ranges === '' ? null : state.ranges,
+            minLength: state.minLength === '' ? null : Number(state.minLength),
+            maxLength: state.maxLength === '' ? null : Number(state.maxLength),
             startSecurity: state.startSecurity,
             endSecurity: state.endSecurity,
             startError: state.startError,
@@ -289,6 +297,9 @@
         wire('behavior', 'behavior', value);
         wire('userOffset', 'userOffset', value);
         wire('presets', 'presets', value);
+        wire('ranges', 'ranges', value);
+        wire('minLength', 'minLength', value);
+        wire('maxLength', 'maxLength', value);
         wire('startSecurity', 'startSecurity', value);
         wire('endSecurity', 'endSecurity', value);
         wire('theme', 'theme', value);
@@ -331,6 +342,9 @@
     el('min').value = state.min;
     el('max').value = state.max;
     el('presets').value = state.presets;
+    el('ranges').value = state.ranges;
+    el('minLength').value = state.minLength;
+    el('maxLength').value = state.maxLength;
     el('sameDay').value = state.sameDay;
     el('duration').value = state.duration;
     el('format').value = state.format;

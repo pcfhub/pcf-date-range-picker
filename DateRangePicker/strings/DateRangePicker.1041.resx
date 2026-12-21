@@ -368,4 +368,37 @@
   <data name="fiscalYearStart_Dec" xml:space="preserve">
     <value>12 月</value>
   </data>
+  <data name="ranges_Name" xml:space="preserve">
+    <value>独自の範囲</value>
+  </data>
+  <data name="ranges_Desc" xml:space="preserve">
+    <value>名前を付けたクイック範囲を JSON リストで指定するか、それを含む Web リソースの名前を指定します (フォームではここに最大 100 文字しか入りません)。各項目は from と to (yyyy-mm-dd) を持つ label、from と every (日数で繰り返す期間) を持つ label、または preset (組み込みのショートカット) を持つ label です。組み込みの範囲の前に表示されます。</value>
+  </data>
+  <data name="minLength_Name" xml:space="preserve">
+    <value>最短の範囲 (日数)</value>
+  </data>
+  <data name="minLength_Desc" xml:space="preserve">
+    <value>範囲に含める最少の日数です (両端を含む)。1 は 1 日、7 は 1 週間です。空欄で制限なし。</value>
+  </data>
+  <data name="maxLength_Name" xml:space="preserve">
+    <value>最長の範囲 (日数)</value>
+  </data>
+  <data name="maxLength_Desc" xml:space="preserve">
+    <value>範囲に含める最多の日数です (両端を含む)。14 は 2 週間です。最初の日を選ぶと、これより長い範囲になる日は選択不可として表示されます。空欄で制限なし。</value>
+  </data>
+  <data name="DateRangePicker_TooShort" xml:space="preserve">
+    <value>ここでは範囲を {0} 日以上にする必要があります。</value>
+  </data>
+  <data name="DateRangePicker_TooLong" xml:space="preserve">
+    <value>ここでは範囲を {0} 日以内にする必要があります。</value>
+  </data>
+  <data name="DateRangePicker_RangesUnreadable" xml:space="preserve">
+    <value>独自の範囲を読み取れませんでした。JSON リストではありません。</value>
+  </data>
+  <data name="DateRangePicker_RangesSkipped" xml:space="preserve">
+    <value>独自の範囲のうち {0} 件を読み取れなかったため、表示していません。</value>
+  </data>
+  <data name="DateRangePicker_RangesNotLoaded" xml:space="preserve">
+    <value>{0} の独自の範囲を読み込めませんでした。</value>
+  </data>
 </root>

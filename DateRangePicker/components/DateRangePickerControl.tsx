@@ -14,6 +14,7 @@ import {
     fromInputValue,
     fromTimeInputValue,
     isSameDay,
+    lengthAllows,
     timeOf,
     toInputValue,
     toTimeInputValue,
@@ -21,6 +22,7 @@ import {
     withTime,
 } from '../range';
 import { CalendarLocale, Preset } from '../calendar';
+import { OwnRanges, OwnRangesLoad } from '../ranges';
 import { PresetRail } from './PresetRail';
 import { RangeCalendar } from './RangeCalendar';
 import { useCloseWhenHidden } from '../lib/close-when-hidden/useCloseWhenHidden';
@@ -47,6 +49,15 @@ export interface IProps {
     isRTL: boolean;
     showDuration: boolean;
     presets: Preset[];
+    /**
+     * Ranges of your own, when the property held the list itself — or a
+     * pending read of the web resource it named, which lands as state the way
+     * the fiscal month does.
+     */
+    ownRanges: OwnRanges;
+    ownRangesPending: Promise<OwnRangesLoad> | null;
+    /** The user's language, for a label written in several. */
+    languageId: number;
     /**
      * The month the fiscal ranges count from, January 0 — or `null` while the
      * organisation's setting is still being read, which is what
@@ -127,6 +138,32 @@ export function DateRangePickerControl(props: IProps): React.ReactElement | null
     }, [props.fiscalPending]);
 
     const fiscalMonth = props.fiscalMonth ?? readFiscalMonth;
+
+    /*
+     * A web resource's ranges, once read — the same shape of wait as the
+     * fiscal month above, for the same reason: a virtual control cannot ask
+     * for another `updateView`, and `index.ts` hands down the same promise on
+     * every pass until the name changes.
+     */
+    const [readRanges, setReadRanges] = React.useState<OwnRangesLoad | null>(null);
+
+    React.useEffect(() => {
+        let live = true;
+
+        setReadRanges(null);
+        props.ownRangesPending?.then((load) => {
+            if (live) {
+                setReadRanges(load);
+            }
+        });
+
+        return (): void => {
+            live = false;
+        };
+    }, [props.ownRangesPending]);
+
+    const own = props.ownRangesPending === null ? props.ownRanges : (readRanges?.ranges ?? props.ownRanges);
+    const rangesNotLoaded = props.ownRangesPending === null ? null : (readRanges?.notLoaded ?? null);
 
     /*
      * The field, held as state rather than a ref because the popover is
@@ -253,6 +290,12 @@ export function DateRangePickerControl(props: IProps): React.ReactElement | null
             return;
         }
 
+        // A day the length limits rule out is marked in the grid and refused
+        // here, so the selection stays open on its first day.
+        if (!lengthAllows(anchor, date, props.rules)) {
+            return;
+        }
+
         // Clicked before the anchor: swap rather than refuse. v0.1.x answered a
         // backwards pair with an error message, which is a mistake to report
         // when the user's intent is unambiguous — nobody means "end, then a
@@ -373,6 +416,35 @@ export function DateRangePickerControl(props: IProps): React.ReactElement | null
 
     const duration = durationText();
 
+    /*
+     * The message for a broken pair. Two of them carry the limit they broke,
+     * so a user told "too long" also learns how long is allowed.
+     */
+    const problemText = (): string => {
+        if (problem === 'TooShort') {
+            return text(problem).replace('{0}', String(props.rules.minLength));
+        }
+
+        if (problem === 'TooLong') {
+            return text(problem).replace('{0}', String(props.rules.maxLength));
+        }
+
+        return text(problem as string);
+    };
+
+    /*
+     * Said once, above the rail, when the maker's own ranges could not all be
+     * had: it is the maker's configuration, but a user who expected a range
+     * that is not there should be told why rather than left looking.
+     */
+    const rangesNotice = rangesNotLoaded !== null
+        ? text('RangesNotLoaded').replace('{0}', rangesNotLoaded)
+        : own.unreadable
+            ? text('RangesUnreadable')
+            : own.skipped > 0
+                ? text('RangesSkipped').replace('{0}', String(own.skipped))
+                : null;
+
     const bounds = {
         min: props.rules.min === null ? undefined : toInputValue(props.rules.min),
         max: props.rules.max === null ? undefined : toInputValue(props.rules.max),
@@ -448,6 +520,9 @@ export function DateRangePickerControl(props: IProps): React.ReactElement | null
                     <div className="DateRangePicker-popover-body">
                         <PresetRail
                             presets={props.presets}
+                            ownRanges={own.ranges}
+                            notice={rangesNotice}
+                            languageId={props.languageId}
                             fiscalMonth={fiscalMonth}
                             start={start}
                             end={end}
@@ -468,6 +543,11 @@ export function DateRangePickerControl(props: IProps): React.ReactElement | null
                             start={start}
                             end={end}
                             anchor={anchor}
+                            endAllowed={
+                                anchor === null || (props.rules.minLength === null && props.rules.maxLength === null)
+                                    ? null
+                                    : (date: Date): boolean => lengthAllows(anchor, date, props.rules)
+                            }
                             min={props.rules.min}
                             max={props.rules.max}
                             locale={props.locale}
@@ -593,7 +673,7 @@ export function DateRangePickerControl(props: IProps): React.ReactElement | null
 
             {problem !== null && (
                 <p className="DateRangePicker-message is-error" role="alert">
-                    {text(problem)}
+                    {problemText()}
                 </p>
             )}
 

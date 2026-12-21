@@ -368,4 +368,37 @@
   <data name="fiscalYearStart_Dec" xml:space="preserve">
     <value>December</value>
   </data>
+  <data name="ranges_Name" xml:space="preserve">
+    <value>Ranges of your own</value>
+  </data>
+  <data name="ranges_Desc" xml:space="preserve">
+    <value>Quick ranges you name, as a JSON list, or the name of a web resource holding one (a form takes at most 100 characters here). An entry is a label with from and to (yyyy-mm-dd), a label with from and every (a repeating period, in days), or a label with preset (a built-in shortcut). Shown before the built-in ones.</value>
+  </data>
+  <data name="minLength_Name" xml:space="preserve">
+    <value>Shortest range, in days</value>
+  </data>
+  <data name="minLength_Desc" xml:space="preserve">
+    <value>The fewest days a range may span, counting both ends: 1 is a single day, 7 a whole week. Empty for no limit.</value>
+  </data>
+  <data name="maxLength_Name" xml:space="preserve">
+    <value>Longest range, in days</value>
+  </data>
+  <data name="maxLength_Desc" xml:space="preserve">
+    <value>The most days a range may span, counting both ends: 14 is two weeks. Days that would make a longer range are marked as unavailable once the first day is picked. Empty for no limit.</value>
+  </data>
+  <data name="DateRangePicker_TooShort" xml:space="preserve">
+    <value>A range here has to be at least {0} days long.</value>
+  </data>
+  <data name="DateRangePicker_TooLong" xml:space="preserve">
+    <value>A range here can be at most {0} days long.</value>
+  </data>
+  <data name="DateRangePicker_RangesUnreadable" xml:space="preserve">
+    <value>The ranges of your own could not be read: they are not a JSON list.</value>
+  </data>
+  <data name="DateRangePicker_RangesSkipped" xml:space="preserve">
+    <value>{0} of the ranges of your own could not be read and are not shown.</value>
+  </data>
+  <data name="DateRangePicker_RangesNotLoaded" xml:space="preserve">
+    <value>The ranges of your own in {0} could not be loaded.</value>
+  </data>
 </root>

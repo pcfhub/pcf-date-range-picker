@@ -368,4 +368,37 @@
   <data name="fiscalYearStart_Dec" xml:space="preserve">
     <value>Dezember</value>
   </data>
+  <data name="ranges_Name" xml:space="preserve">
+    <value>Eigene Bereiche</value>
+  </data>
+  <data name="ranges_Desc" xml:space="preserve">
+    <value>Schnellbereiche mit eigenem Namen, als JSON-Liste oder als Name einer Webressource, die sie enthält (ein Formular nimmt hier höchstens 100 Zeichen an). Ein Eintrag ist ein label mit from und to (jjjj-mm-tt), ein label mit from und every (ein wiederkehrender Zeitraum in Tagen) oder ein label mit preset (ein eingebauter Schnellbereich). Erscheinen vor den eingebauten.</value>
+  </data>
+  <data name="minLength_Name" xml:space="preserve">
+    <value>Kürzester Bereich, in Tagen</value>
+  </data>
+  <data name="minLength_Desc" xml:space="preserve">
+    <value>Die wenigsten Tage, die ein Bereich umfassen darf, beide Enden mitgezählt: 1 ist ein einzelner Tag, 7 eine ganze Woche. Leer für keine Grenze.</value>
+  </data>
+  <data name="maxLength_Name" xml:space="preserve">
+    <value>Längster Bereich, in Tagen</value>
+  </data>
+  <data name="maxLength_Desc" xml:space="preserve">
+    <value>Die meisten Tage, die ein Bereich umfassen darf, beide Enden mitgezählt: 14 sind zwei Wochen. Tage, die einen längeren Bereich ergäben, werden nach der Wahl des ersten Tages als nicht verfügbar markiert. Leer für keine Grenze.</value>
+  </data>
+  <data name="DateRangePicker_TooShort" xml:space="preserve">
+    <value>Ein Bereich muss hier mindestens {0} Tage lang sein.</value>
+  </data>
+  <data name="DateRangePicker_TooLong" xml:space="preserve">
+    <value>Ein Bereich darf hier höchstens {0} Tage lang sein.</value>
+  </data>
+  <data name="DateRangePicker_RangesUnreadable" xml:space="preserve">
+    <value>Die eigenen Bereiche konnten nicht gelesen werden: Sie sind keine JSON-Liste.</value>
+  </data>
+  <data name="DateRangePicker_RangesSkipped" xml:space="preserve">
+    <value>{0} der eigenen Bereiche konnten nicht gelesen werden und werden nicht angezeigt.</value>
+  </data>
+  <data name="DateRangePicker_RangesNotLoaded" xml:space="preserve">
+    <value>Die eigenen Bereiche in {0} konnten nicht geladen werden.</value>
+  </data>
 </root>

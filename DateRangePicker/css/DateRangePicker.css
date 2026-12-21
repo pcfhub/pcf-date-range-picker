@@ -318,6 +318,14 @@
     color: var(--colorNeutralForeground2, #424242);
 }
 
+.DateRangePicker-popover .DateRangePicker-presets-notice {
+    max-width: 12rem;
+    margin: 0 0 var(--spacingVerticalXS, 4px);
+    padding: 0 var(--spacingHorizontalS, 8px);
+    font-size: var(--fontSizeBase200, 12px);
+    color: var(--colorPaletteRedForeground1, #bc2f32);
+}
+
 .DateRangePicker-popover .DateRangePicker-preset {
     padding: 6px var(--spacingHorizontalS, 8px);
     border: 1px solid transparent;
@@ -555,6 +563,22 @@
 .DateRangePicker-popover .DateRangePicker-day:disabled {
     cursor: default;
     color: var(--colorNeutralForegroundDisabled, #bdbdbd);
+}
+
+/*
+ * A day the length limits rule out while a selection is open. Greyed like a
+ * day out of bounds, and struck through so it does not read as the same
+ * thing: it is out only for this selection, and comes back once the first day
+ * changes. Still focusable and still `aria-disabled`, so the arrow keys cross it.
+ */
+.DateRangePicker-popover .DateRangePicker-day.is-unavailable {
+    cursor: default;
+    color: var(--colorNeutralForegroundDisabled, #bdbdbd);
+    text-decoration: line-through;
+}
+
+.DateRangePicker-popover .DateRangePicker-day.is-unavailable:hover {
+    background-color: transparent;
 }
 
 /* Today is marked by an outline rather than a fill, so it stays legible when a
@@ -912,6 +936,7 @@
 
     .DateRangePicker .DateRangePicker-field:disabled,
     .DateRangePicker-popover .DateRangePicker-day:disabled,
+    .DateRangePicker-popover .DateRangePicker-day.is-unavailable,
     .DateRangePicker-popover .DateRangePicker-action:disabled,
     .DateRangePicker-popover .DateRangePicker-preset:disabled {
         color: GrayText;

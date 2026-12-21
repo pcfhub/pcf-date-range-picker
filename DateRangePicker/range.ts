@@ -10,6 +10,8 @@ export type RangeProblem =
     | 'SameDayNotAllowed'
     | 'BeforeMin'
     | 'AfterMax'
+    | 'TooShort'
+    | 'TooLong'
     | null;
 
 /**
@@ -242,6 +244,42 @@ export interface RangeRules {
      * to be before or after.
      */
     byInstant: boolean;
+    /**
+     * The shortest and longest range allowed, in days counted inclusively —
+     * the count the duration line shows, so a range of one day is the same day
+     * at both ends. `null` is no limit. Calendar days, whatever the times on a
+     * Date and Time pair: 09:00 Monday to 17:00 Tuesday is two days.
+     */
+    minLength: number | null;
+    maxLength: number | null;
+}
+
+/**
+ * A length limit off the property: a whole number of days, at least 1, or
+ * `null` for no limit. An unset Whole input arrives as `null` (measured,
+ * 0.3.9's probe); zero, a negative number and anything not a whole number are
+ * read the same way — "no limit" — rather than as a limit nothing can meet.
+ */
+export function lengthLimit(value: unknown): number | null {
+    return typeof value === 'number' && Number.isInteger(value) && value >= 1 ? value : null;
+}
+
+/** The days in a range, counted inclusively and in either order: the same day is 1. */
+export function rangeLength(a: Date, b: Date): number {
+    return Math.abs(daysBetween(a, b)) + 1;
+}
+
+/**
+ * Whether `date` may end a selection anchored on `anchor`, by length alone —
+ * what the calendar marks while the first day is picked, so a day that would
+ * make the range too short or too long says so before it is clicked. Either
+ * order: the second click swaps the pair when it lands before the anchor.
+ */
+export function lengthAllows(anchor: Date, date: Date, rules: Pick<RangeRules, 'minLength' | 'maxLength'>): boolean {
+    const length = rangeLength(anchor, date);
+
+    return (rules.minLength === null || length >= rules.minLength)
+        && (rules.maxLength === null || length <= rules.maxLength);
 }
 
 /**
@@ -280,6 +318,14 @@ export function validateRange(
 
     if (!rules.allowSameDay && isSameDay(start, end)) {
         return 'SameDayNotAllowed';
+    }
+
+    if (rules.minLength !== null && rangeLength(start, end) < rules.minLength) {
+        return 'TooShort';
+    }
+
+    if (rules.maxLength !== null && rangeLength(start, end) > rules.maxLength) {
+        return 'TooLong';
     }
 
     // Same day, both carrying a time: the order of the two moments matters.

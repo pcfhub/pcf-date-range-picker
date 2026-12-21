@@ -285,6 +285,22 @@
         maxDays: null,
         fiscalYearStart: null,
         /*
+         * 0.5.0's three, `null` as a form hands any input the maker never set
+         * (the Whole shape measured by 0.3.9's probe, the text one by every
+         * text input before it); `undefined` leaves each out of the bag, a
+         * host built against the 0.4.x manifest.
+         */
+        ranges: null,
+        minLength: null,
+        maxLength: null,
+        /*
+         * The organisation's URL, from `context.page.getClientUrl()` — the
+         * base a web resource is fetched from. `null` publishes no `page`,
+         * which is a canvas app (or the hub's demo); a canvas app here never
+         * has one.
+         */
+        clientUrl: 'https://org.example.crm.dynamics.com',
+        /*
          * The organisation's `fiscalcalendarstart`, as its Web API answers —
          * an instant, because the column is UserLocal behind a Date Only
          * format (measured 2026-10-29: `'2022-04-01T10:59:00Z'` for 1 April).
@@ -503,6 +519,15 @@
                 minDays: o.minDays === undefined ? undefined : { raw: o.minDays, type: o.minDays === null ? null : 'Whole.None' },
                 maxDays: o.maxDays === undefined ? undefined : { raw: o.maxDays, type: o.maxDays === null ? null : 'Whole.None' },
                 fiscalYearStart: o.fiscalYearStart === undefined ? undefined : { raw: o.fiscalYearStart, type: o.fiscalYearStart === null ? null : 'Enum' },
+                ranges: o.ranges === undefined ? undefined : { raw: o.ranges, type: o.ranges === null ? null : 'SingleLine.Text' },
+                minLength: o.minLength === undefined ? undefined : { raw: o.minLength, type: o.minLength === null ? null : 'Whole.None' },
+                maxLength: o.maxLength === undefined ? undefined : { raw: o.maxLength, type: o.maxLength === null ? null : 'Whole.None' },
+            },
+
+            page: canvas || o.clientUrl === null ? undefined : {
+                getClientUrl: function () {
+                    return o.clientUrl;
+                },
             },
 
             webAPI: canvas || o.webAPI === false ? undefined : {

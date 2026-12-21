@@ -368,4 +368,37 @@
   <data name="fiscalYearStart_Dec" xml:space="preserve">
     <value>décembre</value>
   </data>
+  <data name="ranges_Name" xml:space="preserve">
+    <value>Vos propres plages</value>
+  </data>
+  <data name="ranges_Desc" xml:space="preserve">
+    <value>Des plages rapides que vous nommez, en liste JSON, ou le nom d’une ressource web qui la contient (un formulaire accepte ici 100 caractères au plus). Une entrée est un label avec from et to (aaaa-mm-jj), un label avec from et every (une période qui se répète, en jours) ou un label avec preset (un raccourci intégré). Affichées avant les plages intégrées.</value>
+  </data>
+  <data name="minLength_Name" xml:space="preserve">
+    <value>Plage la plus courte, en jours</value>
+  </data>
+  <data name="minLength_Desc" xml:space="preserve">
+    <value>Le nombre minimal de jours d’une plage, les deux extrémités comprises : 1 est un seul jour, 7 une semaine entière. Vide pour aucune limite.</value>
+  </data>
+  <data name="maxLength_Name" xml:space="preserve">
+    <value>Plage la plus longue, en jours</value>
+  </data>
+  <data name="maxLength_Desc" xml:space="preserve">
+    <value>Le nombre maximal de jours d’une plage, les deux extrémités comprises : 14 font deux semaines. Une fois le premier jour choisi, les jours qui donneraient une plage plus longue sont marqués indisponibles. Vide pour aucune limite.</value>
+  </data>
+  <data name="DateRangePicker_TooShort" xml:space="preserve">
+    <value>Une plage doit ici durer au moins {0} jours.</value>
+  </data>
+  <data name="DateRangePicker_TooLong" xml:space="preserve">
+    <value>Une plage peut ici durer au plus {0} jours.</value>
+  </data>
+  <data name="DateRangePicker_RangesUnreadable" xml:space="preserve">
+    <value>Vos propres plages n’ont pas pu être lues : ce n’est pas une liste JSON.</value>
+  </data>
+  <data name="DateRangePicker_RangesSkipped" xml:space="preserve">
+    <value>{0} de vos propres plages n’ont pas pu être lues et ne sont pas affichées.</value>
+  </data>
+  <data name="DateRangePicker_RangesNotLoaded" xml:space="preserve">
+    <value>Vos propres plages dans {0} n’ont pas pu être chargées.</value>
+  </data>
 </root>

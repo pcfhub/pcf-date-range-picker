@@ -3,6 +3,9 @@ import { IInputs, IOutputs } from './generated/ManifestTypes';
 import { DateRangePickerControl, IProps } from './components/DateRangePickerControl';
 import { formatTimeOfDay, isFiscal, parsePresets, toCalendarLocale } from './calendar';
 import { OrganisationReader, fiscalSetting, readFiscalMonth } from './fiscal';
+import { NO_OWN_RANGES, OwnRanges, OwnRangesLoad, isInlineRanges, ownIsFiscal, parseOwnRanges, toOwnRangesLoad } from './ranges';
+import { SourceFetch, classifySource, loadSource } from './lib/config-source/load';
+import { organisationUrl } from './lib/web-api-action/clientUrl';
 // Throwaway with probe.ts: deleted before 0.5.0 is written.
 import { probe } from './probe';
 import {
@@ -11,6 +14,7 @@ import {
     atMidday,
     effectiveBounds,
     fromPlatform,
+    lengthLimit,
     isSameDay,
     isSameSecond,
     toPlatform,
@@ -94,6 +98,17 @@ export class DateRangePicker implements ComponentFramework.ReactControl<IInputs,
      * not. Asked at most once in the control's life.
      */
     private fiscalRead: Promise<number> | null = null;
+
+    /**
+     * The web resource the ranges of your own were last read from, and that
+     * read — one per name, so a maker who changes the name in a canvas formula
+     * gets the new list, and every other pass reuses the promise the component
+     * is already waiting on. `rangesFiscal` is the fiscal read those ranges
+     * may need, chained on it once.
+     */
+    private rangesName: string | null = null;
+    private rangesRead: Promise<OwnRangesLoad> | null = null;
+    private rangesFiscal: Promise<number> | null = null;
 
     public init(
         _context: ComponentFramework.Context<IInputs>,
@@ -231,10 +246,37 @@ export class DateRangePicker implements ComponentFramework.ReactControl<IInputs,
             min: bounds.min,
             max: bounds.max,
             byInstant: this.startShape.hasTime && this.endShape.hasTime,
+            minLength: lengthLimit(context.parameters.minLength?.raw),
+            maxLength: lengthLimit(context.parameters.maxLength?.raw),
         };
 
         const locale = toCalendarLocale(context.userSettings.dateFormattingInfo);
         const presets = parsePresets(context.parameters.presets.raw);
+
+        /*
+         * Ranges of your own: the list itself, read now, or a web resource's
+         * name, read once per name — see `rangesRead`. Through optional
+         * chaining, as every input added after placement is: a host built
+         * before 0.5.0's manifest hands over no such parameter.
+         */
+        const rangesRaw = context.parameters.ranges?.raw ?? null;
+        const rangesSource = classifySource(rangesRaw, isInlineRanges);
+        let ownRanges: OwnRanges = NO_OWN_RANGES;
+        let ownRangesPending: Promise<OwnRangesLoad> | null = null;
+
+        if (rangesSource.kind === 'inline') {
+            ownRanges = parseOwnRanges(rangesSource.text);
+        } else if (rangesSource.kind === 'named') {
+            if (this.rangesName !== rangesSource.name || this.rangesRead === null) {
+                const fetchFn = typeof fetch === 'function' ? (fetch.bind(globalThis) as unknown as SourceFetch) : undefined;
+
+                this.rangesName = rangesSource.name;
+                this.rangesRead = loadSource(rangesRaw, isInlineRanges, organisationUrl(context), fetchFn).then(toOwnRangesLoad);
+                this.rangesFiscal = null;
+            }
+
+            ownRangesPending = this.rangesRead;
+        }
 
         /*
          * The month the fiscal ranges count from. A month the maker named is
@@ -252,15 +294,31 @@ export class DateRangePicker implements ComponentFramework.ReactControl<IInputs,
         let fiscalMonth: number | null = 0;
         let fiscalPending: Promise<number> | null = null;
 
-        if (fiscal !== 'org') {
-            fiscalMonth = fiscal.month;
-        } else if (presets.some(isFiscal) && typeof webAPI?.retrieveMultipleRecords === 'function') {
+        const canRead = typeof webAPI?.retrieveMultipleRecords === 'function';
+        const readFiscal = (): Promise<number> => {
             const onForm = columnOf(start) !== undefined;
 
             this.fiscalRead = this.fiscalRead
                 ?? readFiscalMonth(webAPI as OrganisationReader, (date) => (onForm ? offsetFor(date) : null));
+
+            return this.fiscalRead;
+        };
+
+        if (fiscal !== 'org') {
+            fiscalMonth = fiscal.month;
+        } else if (canRead && (presets.some(isFiscal) || ownRanges.ranges.some(ownIsFiscal))) {
             fiscalMonth = null;
-            fiscalPending = this.fiscalRead;
+            fiscalPending = readFiscal();
+        } else if (canRead && this.rangesRead !== null && ownRangesPending !== null) {
+            /*
+             * A web resource's ranges may hold a fiscal one, and nothing says
+             * so until it is read. The organisation is asked only if it does;
+             * until then only a fiscal range waits, and none can be on screen.
+             */
+            this.rangesFiscal = this.rangesFiscal
+                ?? this.rangesRead.then((load) => (load.ranges.ranges.some(ownIsFiscal) ? readFiscal() : 0));
+            fiscalMonth = null;
+            fiscalPending = this.rangesFiscal;
         }
 
         const props: IProps = {
@@ -283,6 +341,9 @@ export class DateRangePicker implements ComponentFramework.ReactControl<IInputs,
             isRTL: context.userSettings.isRTL,
             showDuration: String(context.parameters.duration.raw ?? 'show') !== 'hide',
             presets,
+            ownRanges,
+            ownRangesPending,
+            languageId: context.userSettings.languageId,
             fiscalMonth,
             fiscalPending,
             /*

@@ -209,6 +209,41 @@
       <value name="dec" display-name-key="fiscalYearStart_Dec">dec</value>
     </property>
 
+    <!--
+      Quick ranges the maker names: a JSON list, inline, or the name of a web
+      resource holding one — a model-driven form refuses a static value over
+      100 characters (measured, pcf-code-editor), and a web resource is read
+      same-origin with no `<uses-feature>`. Three shapes per entry: a fixed
+      pair, a repeating period (`every` days from `from`), or a built-in token
+      under the maker's own label. See ranges.ts. Unset, nothing changes: the
+      rail is the built-in tokens alone, as before 0.5.0.
+    -->
+    <property name="ranges"
+              display-name-key="ranges_Name"
+              description-key="ranges_Desc"
+              of-type="SingleLine.Text"
+              usage="input"
+              required="false" />
+
+    <!--
+      The shortest and longest range, in days counted inclusively — the count
+      the duration line shows. Unset arrives as `null` (0.3.9's probe), which
+      is no limit, so a control placed before 0.5.0 is unchanged.
+    -->
+    <property name="minLength"
+              display-name-key="minLength_Name"
+              description-key="minLength_Desc"
+              of-type="Whole.None"
+              usage="input"
+              required="false" />
+
+    <property name="maxLength"
+              display-name-key="maxLength_Name"
+              description-key="maxLength_Desc"
+              of-type="Whole.None"
+              usage="input"
+              required="false" />
+
     <resources>
       <code path="index.ts" order="1" />
       <css path="css/DateRangePicker.css" order="1" />

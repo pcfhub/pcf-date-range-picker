@@ -1,8 +1,15 @@
 import * as React from 'react';
 import { CalendarLocale, Preset, isFiscal, matchesPreset, resolvePreset } from '../calendar';
+import { isSameDay } from '../range';
+import { OwnRange, labelFor, ownIsFiscal, resolveOwnRange } from '../ranges';
 
 export interface IPresetRailProps {
     presets: Preset[];
+    /** The maker's own, shown first and in the order written. */
+    ownRanges: OwnRange[];
+    /** Why some of the maker's own ranges are missing, or `null`. */
+    notice: string | null;
+    languageId: number;
     /**
      * The month the fiscal ranges count from, or `null` while the
      * organisation's setting is still being read.
@@ -51,16 +58,44 @@ function labelOf(preset: Preset, text: (key: string) => string): string {
  * blurred when it is (pcf-review's busy-button line).
  */
 export function PresetRail(props: IPresetRailProps): React.ReactElement | null {
-    if (props.presets.length === 0) {
+    if (props.presets.length === 0 && props.ownRanges.length === 0 && props.notice === null) {
         return null;
     }
+
+    const month = props.fiscalMonth ?? 0;
 
     return (
         <div className="DateRangePicker-presets">
             <div className="DateRangePicker-presets-heading">{props.text('QuickRanges')}</div>
+            {props.notice !== null && <p className="DateRangePicker-presets-notice">{props.notice}</p>}
+            {props.ownRanges.map((range) => {
+                const waiting = ownIsFiscal(range) && props.fiscalMonth === null;
+                const resolved = waiting ? null : resolveOwnRange(range, props.today, props.locale, month);
+                const pressed = resolved !== null && props.start !== null && props.end !== null
+                    && isSameDay(resolved.start, props.start) && isSameDay(resolved.end, props.end);
+
+                return (
+                    <button
+                        key={range.key}
+                        type="button"
+                        className={`DateRangePicker-preset is-own${pressed ? ' is-selected' : ''}`}
+                        data-range={range.key}
+                        aria-pressed={pressed}
+                        aria-disabled={waiting || undefined}
+                        aria-busy={waiting || undefined}
+                        disabled={props.disabled}
+                        onClick={(): void => {
+                            if (resolved !== null) {
+                                props.onPick(resolved.start, resolved.end);
+                            }
+                        }}
+                    >
+                        {labelFor(range.label, props.languageId)}
+                    </button>
+                );
+            })}
             {props.presets.map((preset) => {
                 const waiting = isFiscal(preset) && props.fiscalMonth === null;
-                const month = props.fiscalMonth ?? 0;
                 const pressed = !waiting && matchesPreset(preset, props.start, props.end, props.today, props.locale, month);
 
                 return (

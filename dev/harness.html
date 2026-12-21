@@ -289,6 +289,21 @@
                 <input id="presets" type="text" placeholder="today,last7,thisMonth" />
             </label>
 
+            <label class="harness-span">
+                Ranges of your own (JSON)
+                <input id="ranges" type="text" placeholder='[{"label":"This sprint","from":"2026-01-05","every":14}]' />
+            </label>
+
+            <label>
+                Shortest range (days)
+                <input id="minLength" type="number" min="1" placeholder="none" />
+            </label>
+
+            <label>
+                Longest range (days)
+                <input id="maxLength" type="number" min="1" placeholder="none" />
+            </label>
+
             <div class="harness-buttons harness-span">
                 <button id="reset" type="button">Reset the notify counter</button>
                 <button id="bare" type="button">Hide the panel (for a screenshot)</button>

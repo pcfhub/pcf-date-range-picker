@@ -25,6 +25,14 @@ export interface IRangeCalendarProps {
     end: Date | null;
     /** Set while a selection is in progress: the day the user clicked first. */
     anchor: Date | null;
+    /**
+     * While a selection is in progress, whether a day may end it — the length
+     * limits — or `null` when nothing limits it. A day it refuses is
+     * `aria-disabled`, never `disabled`: the anchor itself can be one (a
+     * single day under a two-day minimum), and disabling the button under the
+     * focus drops the focus to the page (pcf-review's busy-button line).
+     */
+    endAllowed: ((date: Date) => boolean) | null;
     min: Date | null;
     max: Date | null;
     locale: CalendarLocale;
@@ -372,6 +380,7 @@ export function RangeCalendar(props: IRangeCalendarProps): React.ReactElement {
 
         const position = positionInRange(date, painted.start, painted.end);
         const enabled = selectable(date);
+        const refused = enabled && props.anchor !== null && props.endAllowed !== null && !props.endAllowed(date);
 
         const classes = ['DateRangePicker-day'];
 
@@ -381,6 +390,10 @@ export function RangeCalendar(props: IRangeCalendarProps): React.ReactElement {
 
         if (isSameDay(date, props.today)) {
             classes.push('is-today');
+        }
+
+        if (refused) {
+            classes.push('is-unavailable');
         }
 
         return (
@@ -397,6 +410,8 @@ export function RangeCalendar(props: IRangeCalendarProps): React.ReactElement {
                         days.current[key] = node;
                     }}
                     disabled={!enabled}
+                    aria-disabled={refused || undefined}
+                    data-refused={refused || undefined}
                     aria-selected={position !== 'none'}
                     aria-label={props.formatDayLabel(date)}
                     tabIndex={isSameDay(date, tabDay) ? 0 : -1}

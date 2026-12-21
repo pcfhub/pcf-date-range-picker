@@ -1603,6 +1603,245 @@ check(
     })(),
 );
 
+/* ===================================================================== 0.5.0 */
+
+/*
+ * Length limits and ranges of your own, as pure modules first and then
+ * through the bundle. "Today" here is Monday 21 December 2026 where a day is
+ * needed, every range worked by hand.
+ */
+const own = load('ranges');
+const dec21 = day(2026, 12, 21);
+const limits = (minLength, maxLength) => ({ allowSameDay: true, min: null, max: null, byInstant: false, minLength, maxLength });
+
+/* ------------------------------------------------ 0.5.0: the length limits */
+
+check(
+    'a length limit is a whole number of days from 1 up; null, 0, a negative, a fraction and text are no limit',
+    rng.lengthLimit(7) === 7 && rng.lengthLimit(1) === 1
+        && [null, undefined, 0, -3, 2.5, '7', NaN, Infinity].every((value) => rng.lengthLimit(value) === null),
+);
+
+check(
+    'a range is counted inclusively, in either order: the same day is 1, Monday to Sunday is 7',
+    rng.rangeLength(dec21, dec21) === 1 && rng.rangeLength(dec21, day(2026, 12, 27)) === 7
+        && rng.rangeLength(day(2026, 12, 27), dec21) === 7,
+);
+
+check(
+    'the shortest: 7 days passes a 7-day minimum and 6 is TooShort',
+    rng.validateRange(dec21, day(2026, 12, 27), limits(7, null)) === null
+        && rng.validateRange(dec21, day(2026, 12, 26), limits(7, null)) === 'TooShort',
+);
+
+check(
+    'the longest: 14 days passes a 14-day maximum and 15 is TooLong — across the year end too',
+    rng.validateRange(dec21, day(2027, 1, 3), limits(null, 14)) === null
+        && rng.validateRange(dec21, day(2027, 1, 4), limits(null, 14)) === 'TooLong',
+);
+
+check(
+    'no limits, no change: the 0.4.x rules with both null still pass a year-long range',
+    rng.validateRange(day(2026, 1, 1), day(2026, 12, 31), limits(null, null)) === null,
+);
+
+check(
+    'an incomplete pair is still not a problem with limits set',
+    rng.validateRange(dec21, null, limits(7, 14)) === null && rng.validateRange(null, dec21, limits(7, 14)) === null,
+);
+
+check(
+    'what the calendar marks while anchored: the anchor itself is out under a 2-day minimum, and both directions count',
+    !rng.lengthAllows(dec21, dec21, limits(2, null))
+        && rng.lengthAllows(dec21, day(2026, 12, 22), limits(2, null))
+        && rng.lengthAllows(dec21, day(2026, 12, 20), limits(2, null))
+        && rng.lengthAllows(dec21, day(2026, 12, 27), limits(null, 7))
+        && !rng.lengthAllows(dec21, day(2026, 12, 28), limits(null, 7))
+        && rng.lengthAllows(dec21, day(2026, 12, 15), limits(null, 7))
+        && !rng.lengthAllows(dec21, day(2026, 12, 14), limits(null, 7)),
+);
+
+/* --------------------------------------- 0.5.0: ranges of your own, parsed */
+
+const parsedOwn = own.parseOwnRanges(JSON.stringify([
+    { label: 'Year-end freeze', from: '2026-12-14', to: '2027-01-04' },
+    { label: 'This sprint', from: '2026-01-05', every: 14 },
+    { label: 'Last sprint', from: '2026-01-05', every: 14, offset: -1 },
+    { label: { 1033: 'Fortnight', 1031: 'Zwei Wochen' }, preset: 'last14' },
+]));
+
+check(
+    'the three shapes read: fixed, repeating (with and without an offset) and a relabelled token, in the order written',
+    parsedOwn.ranges.map((range) => range.kind).join(',') === 'fixed,every,every,preset'
+        && parsedOwn.ranges.map((range) => range.key).join(',') === 'own0,own1,own2,own3'
+        && parsedOwn.skipped === 0 && parsedOwn.unreadable === false
+        && iso(parsedOwn.ranges[0].start) === '2026-12-14' && parsedOwn.ranges[2].offset === -1
+        && parsedOwn.ranges[3].preset.token === 'last14',
+    JSON.stringify(parsedOwn.ranges.map((range) => range.kind)),
+);
+
+const skippedOwn = own.parseOwnRanges(JSON.stringify([
+    { from: '2026-12-14', to: '2027-01-04' },
+    { label: '  ', from: '2026-12-14', to: '2027-01-04' },
+    { label: 'Backwards', from: '2027-01-04', to: '2026-12-14' },
+    { label: 'Not a day', from: '14/12/2026', to: '2027-01-04' },
+    { label: 'No end', from: '2026-12-14' },
+    { label: 'Zero', from: '2026-01-05', every: 0 },
+    { label: 'Fraction', from: '2026-01-05', every: 1.5 },
+    { label: 'Both', from: '2026-01-05', every: 14, to: '2026-01-18' },
+    { label: 'Unknown', preset: 'lastFortnight' },
+    { label: 'Two', preset: 'today,last7' },
+    { label: 'Mixed', preset: 'today', from: '2026-01-05' },
+    'today',
+    { label: 'Kept', from: '2026-12-21', to: '2026-12-21' },
+]));
+
+check(
+    'a malformed entry costs that entry: twelve kinds of bad are skipped and counted, and the good one beside them kept',
+    skippedOwn.skipped === 12 && skippedOwn.ranges.length === 1 && skippedOwn.ranges[0].key === 'own12',
+    `${skippedOwn.skipped} skipped, ${skippedOwn.ranges.length} kept`,
+);
+
+check(
+    'text that is not JSON, or JSON that is not a list, is unreadable; one object alone is a list of one; empty is nothing',
+    own.parseOwnRanges('[{label:"x"}').unreadable === true
+        && own.parseOwnRanges('"a string"').unreadable === true
+        && own.parseOwnRanges('42').unreadable === true
+        && own.parseOwnRanges('{"label":"One","preset":"today"}').ranges.length === 1
+        && own.parseOwnRanges('').ranges.length === 0 && own.parseOwnRanges(null).unreadable === false,
+);
+
+const many = own.parseOwnRanges(JSON.stringify(Array.from({ length: 23 }, (_v, i) => ({ label: `R${i}`, preset: 'today' }))));
+
+check('at most twenty; the rest are counted as skipped', many.ranges.length === 20 && many.skipped === 3);
+
+check(
+    'inline is a list or an object; anything else is a web resource name',
+    own.isInlineRanges('[') && own.isInlineRanges('{') && !own.isInlineRanges('cr123_/ranges.json'),
+);
+
+check(
+    'a label in the user\'s language, else English, else the lowest code (a JSON object\'s number keys come back sorted), and plain text as it is',
+    own.labelFor({ 1033: 'Fortnight', 1031: 'Zwei Wochen' }, 1031) === 'Zwei Wochen'
+        && own.labelFor({ 1036: 'Quinzaine', 1033: 'Fortnight', 1031: 'Zwei Wochen' }, 1041) === 'Fortnight'
+        && own.labelFor(JSON.parse('{"3082":"Quincena","1036":"Quinzaine"}'), 1041) === 'Quinzaine'
+        && own.labelFor('Sprint', 1031) === 'Sprint',
+);
+
+/* ------------------------------------- 0.5.0: ranges of your own, resolved */
+
+const sprint = (offset, from = '2026-01-05') => ({ kind: 'every', key: 'k', label: 'x', from: rng.fromInputValue(from), every: 14, offset });
+const resolvedOn = (range, today) => span(own.resolveOwnRange(range, today, mondayFirst));
+
+/*
+ * Fourteen-day sprints from Monday 5 January 2026: 21 December is 350 days
+ * later, 25 × 14 exactly, so it is the first day of the 26th period —
+ * 21 Dec–3 Jan — and the one before it is 7–20 Dec.
+ */
+check(
+    'this sprint on 21 Dec 2026 is 21 Dec–3 Jan; the last is 7–20 Dec; the next 4–17 Jan',
+    resolvedOn(sprint(0), dec21) === '2026-12-21..2027-01-03'
+        && resolvedOn(sprint(-1), dec21) === '2026-12-07..2026-12-20'
+        && resolvedOn(sprint(1), dec21) === '2027-01-04..2027-01-17',
+    `${resolvedOn(sprint(0), dec21)} / ${resolvedOn(sprint(-1), dec21)} / ${resolvedOn(sprint(1), dec21)}`,
+);
+
+check(
+    'a period\'s first and last days are in it, and the day after starts the next',
+    resolvedOn(sprint(0), day(2026, 12, 20)) === '2026-12-07..2026-12-20'
+        && resolvedOn(sprint(0), day(2027, 1, 3)) === '2026-12-21..2027-01-03'
+        && resolvedOn(sprint(0), day(2027, 1, 4)) === '2027-01-04..2027-01-17',
+);
+
+check(
+    'a from in the future still has a period holding today — counted backwards',
+    resolvedOn(sprint(0, '2027-01-04'), dec21) === '2026-12-21..2027-01-03'
+        && resolvedOn(sprint(0, '2027-01-05'), dec21) === '2026-12-08..2026-12-21',
+    `${resolvedOn(sprint(0, '2027-01-04'), dec21)} / ${resolvedOn(sprint(0, '2027-01-05'), dec21)}`,
+);
+
+check(
+    'a fixed range is its two days whatever today is, and a relabelled token is the token',
+    resolvedOn(parsedOwn.ranges[0], dec21) === '2026-12-14..2027-01-04'
+        && resolvedOn(parsedOwn.ranges[3], dec21) === '2026-12-08..2026-12-21',
+);
+
+check(
+    'only a relabelled fiscal token waits on the fiscal start',
+    own.ownIsFiscal(own.parseOwnRanges('{"label":"FY","preset":"thisFiscalYear"}').ranges[0])
+        && !own.ownIsFiscal(parsedOwn.ranges[1]) && !own.ownIsFiscal(parsedOwn.ranges[3]),
+);
+
+check(
+    'a web resource that was there is its list; one that was not names itself; nothing configured is nothing',
+    own.toOwnRangesLoad({ state: 'ready', text: '[{"label":"T","preset":"today"}]', from: 'webresource', name: 'r' }).ranges.ranges.length === 1
+        && own.toOwnRangesLoad({ state: 'notFound', name: 'cr1_r' }).notLoaded === 'cr1_r'
+        && own.toOwnRangesLoad({ state: 'noHost', name: 'cr1_r' }).notLoaded === 'cr1_r'
+        && own.toOwnRangesLoad({ state: 'none' }).notLoaded === null,
+);
+
+/* ------------------------------------------ 0.5.0: through the bundle */
+
+const longest = mount({ maxLength: 7 });
+
+longest.props().onChange(day(2026, 3, 2), day(2026, 3, 9));
+check('a pair longer than maxLength is not written', longest.notifications() === 0);
+longest.props().onChange(day(2026, 3, 2), day(2026, 3, 8));
+check('and one exactly that long is', longest.notifications() === 1, String(longest.notifications()));
+
+const shortest = mount({ minLength: 3 });
+
+shortest.props().onChange(day(2026, 3, 2), day(2026, 3, 3));
+check('a pair shorter than minLength is not written', shortest.notifications() === 0);
+
+check(
+    'the limits reach the component; unset is null, and so is a host with no such parameter (0.4.x manifest)',
+    mount({ minLength: 3, maxLength: 14 }).props().rules.maxLength === 14
+        && mount({}).props().rules.minLength === null
+        && mount({ minLength: undefined, maxLength: undefined }).props().rules.maxLength === null,
+);
+
+{
+    const m = mount({ maxLength: 7, start: day(2026, 3, 2), end: day(2026, 3, 12) });
+    const markup = renderDeep(m.element);
+
+    check(
+        'a stored range that breaks the limit says so with the limit in the message',
+        markup.includes('resx:DateRangePicker_TooLong'),
+        (markup.match(/DateRangePicker-message is-error[^<]*<?[^<]*/) || [''])[0],
+    );
+}
+
+{
+    const inline = mount({ ranges: '[{"label":"Year-end freeze","from":"2026-12-14","to":"2027-01-04"}]', presets: 'today' });
+    const markup = renderDeep(inline.element);
+
+    check(
+        'inline ranges reach the rail at once, before the built-in ones, with no read',
+        inline.props().ownRanges.ranges.length === 1 && inline.props().ownRangesPending === null
+            && markup.indexOf('data-range="own0"') !== -1
+            && markup.indexOf('data-range="own0"') < markup.indexOf('data-preset="today"')
+            && markup.includes('>Year-end freeze</button>'),
+    );
+}
+
+{
+    const broken = renderDeep(mount({ ranges: '[{"label":"x", oops}]' }).element);
+    const partial = renderDeep(mount({ ranges: '[{"label":"ok","preset":"today"},{"label":"bad"}]' }).element);
+
+    check(
+        'unreadable ranges, and skipped ones, are said once above the rail',
+        broken.includes('DateRangePicker-presets-notice') && broken.includes('resx:DateRangePicker_RangesUnreadable')
+            && partial.includes('resx:DateRangePicker_RangesSkipped'),
+    );
+}
+
+check(
+    'no ranges configured: the rail is the 0.4.x rail, with no notice',
+    !renderDeep(mount({}).element).includes('DateRangePicker-presets-notice')
+        && !renderDeep(mount({}).element).includes('data-range='),
+);
+
 (async () => {
     /*
      * A named month is used as it is, and nothing is read.
@@ -1647,6 +1886,73 @@ check(
 
     const canvas = mount({ presets: 'thisFiscalYear', host: 'canvas' });
     check('canvas has no Web API to ask: January, at once', canvas.props().fiscalPending === null && canvas.props().fiscalMonth === 0);
+
+    /* ------------------------------ 0.5.0: ranges in a web resource, async */
+
+    const realFetch = global.fetch;
+    const fetched = [];
+    const resources = {
+        'cr1_/ranges.json': '[{"label":"This sprint","from":"2026-01-05","every":14}]',
+        'cr1_/fiscal.json': '[{"label":"FY","preset":"thisFiscalYear"}]',
+    };
+
+    global.fetch = (url) => {
+        fetched.push(url);
+
+        const name = decodeURIComponent(String(url).replace(/^.*\/WebResources\//, ''));
+        const body = resources[name];
+
+        return Promise.resolve({ status: body === undefined ? 404 : 200, ok: body !== undefined, text: () => Promise.resolve(body ?? '') });
+    };
+
+    try {
+        const quietCalls = [];
+        const named = mount({ ranges: 'cr1_/ranges.json', presets: 'today', webApiCalls: quietCalls });
+        const first = named.props().ownRangesPending;
+
+        check(
+            'a web resource name is fetched from the organisation, same-origin, once',
+            first instanceof Promise && fetched.length === 1
+                && fetched[0] === 'https://org.example.crm.dynamics.com/WebResources/cr1_/ranges.json',
+            fetched.join(' '),
+        );
+
+        const loaded = await first;
+
+        check('…and resolves with its list', loaded.ranges.ranges.length === 1 && loaded.notLoaded === null);
+
+        named.update({});
+        check(
+            'a re-render reuses the read, and a list with no fiscal range asks the organisation nothing',
+            named.props().ownRangesPending === first && fetched.length === 1
+                && (await named.props().fiscalPending) === 0 && quietCalls.length === 0,
+            `${fetched.length} fetches, ${quietCalls.length} reads`,
+        );
+
+        const missing = await mount({ ranges: 'cr1_/nothere.json' }).props().ownRangesPending;
+
+        check('a name that is not there is said by name, and the rail stays', missing.notLoaded === 'cr1_/nothere.json' && missing.ranges.ranges.length === 0);
+
+        const canvasNamed = await mount({ ranges: 'cr1_/ranges.json', host: 'canvas' }).props().ownRangesPending;
+
+        check('canvas has no organisation to fetch from: said by name, nothing fetched', canvasNamed.notLoaded === 'cr1_/ranges.json');
+
+        const fiscalCalls = [];
+        const fiscalNamed = mount({ ranges: 'cr1_/fiscal.json', presets: '', webApiCalls: fiscalCalls, fiscalStart: '2022-04-01T10:59:00Z', userOffset: -300 });
+
+        check(
+            'a web resource holding a fiscal range reads the organisation once it is known to — April here',
+            (await fiscalNamed.props().fiscalPending) === 3 && fiscalCalls.length === 1,
+            `${fiscalCalls.length} reads`,
+        );
+
+        const inlineCalls = [];
+
+        mount({ ranges: '[{"label":"FY","preset":"thisFiscalYear"}]', presets: '', webApiCalls: inlineCalls });
+        check('an inline fiscal range reads the organisation as a fiscal token does', inlineCalls.length === 1);
+    } finally {
+        global.fetch = realFetch;
+    }
 
     disposeAll();
     report();
