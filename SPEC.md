@@ -1489,9 +1489,31 @@ ranges, bounds −30/+90), English user, Sunday weeks, `calendarWeekRule` 0.
 - **Put back:** the three properties removed and published (the form XML
   compared equal to what it was), the record reloaded unsaved — both columns
   still empty, `modifiedon` 31 October.
-- **Not walked on the form:** `ranges` naming a web resource (the loader is
-  the template's, tested in the suite with a stubbed fetch, and the probe
-  measured `page.getClientUrl`), `iso`, and a canvas app.
+- **Not walked that day:** `ranges` naming a web resource, `iso`, and a canvas
+  app. The first two were walked on 23 December, below.
+
+**23 December 2026, the released 0.5.0, the same form, control and user**, with
+`ranges` naming a Data (XML) web resource of 444 characters and `weekNumbers`
+`iso`:
+
+- **The list came from the web resource** (served 200, `text/xml`, the body as
+  uploaded): *This sprint*, *Last sprint* (`offset` −1), *Year-end freeze*
+  (`from`/`to`) and *Fortnight back* (a `preset` under a label by language)
+  headed the rail in the order written. A fifth entry, with `from` `"soon"`,
+  was left out and counted in the rail's message.
+- *Last sprint* wrote 7 – 20 December, "14 days"; *Year-end freeze* wrote
+  14 December – 4 January, "22 days". Only the button picked was pressed.
+- **ISO on Sunday-first rows** read 49, 50, 51, 52, 53 down December 2026 and
+  53, 1, 2, 3, 4, 5 down January 2027: each row's Thursday, 31 December in
+  week 53 and 7 January in week 1.
+- **The web resource deleted, the form still naming it:** "The ranges of your
+  own in cll_drp_ranges_check.json could not be loaded.", and the nine
+  built-in ranges and the week column still there.
+- **Put back:** the form XML equal to what it was and published, the web
+  resource gone, the record never saved.
+- **One entry left out reads wrong in English:** "1 of the ranges of your own
+  could not be read and *are* not shown". The string has no singular.
+- **Not walked:** a canvas app. October's test app has been deleted.
 
 ## Still open
 Everything here is **Not verified** in the strict sense: read-correct against
