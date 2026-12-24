@@ -95,6 +95,12 @@ order: 7
   than today, such as the record's created date or another column, is not
   configurable: that is a business rule.
 
+- **In a canvas app the rolling bounds have to be set.** Studio fills an unset
+  number with `0`, which `minDays` and `maxDays` read as today, so a picker
+  left with both offers no other day. Give each a number, `-36500` and `36500`
+  for no limit; see [Canvas apps](canvas). A model-driven form is not affected:
+  an unset bound there is no bound.
+
 - **The picker is read-only unless both columns are writable.** The control edits
   one range, and half a range is not one — so a read-only end date, or an end date
   the user may not see, leaves the whole picker read-only rather than opening a

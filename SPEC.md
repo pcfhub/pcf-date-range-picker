@@ -1513,7 +1513,37 @@ ranges, bounds −30/+90), English user, Sunday weeks, `calendarWeekRule` 0.
   resource gone, the record never saved.
 - **One entry left out reads wrong in English:** "1 of the ranges of your own
   could not be read and *are* not shown". The string has no singular.
-- **Not walked:** a canvas app. October's test app has been deleted.
+- **Not walked that day:** a canvas app. October's test app has been deleted.
+
+**24 December 2026, the released 0.5.0 in a canvas app:** a new blank app in
+Studio's preview, English user, the dates bound to two variables written by
+`OnChange`, never saved.
+
+- **A bug, in 0.4.1 and 0.5.0: a freshly placed picker offers only today.**
+  Studio gives an unset `Whole.None` input the formula `0`, and
+  `effectiveBounds` reads `minDays` 0 and `maxDays` 0 as today and today.
+  Clearing the formula puts the `0` back; `Blank()` still locked its side of
+  the calendar. A number (`-36500`, `36500`) opens it. The form was measured
+  (unset is `null`, question 3 of 0.3.9) and canvas was not, though the skill's
+  `bound-property.md` had the fact. `lengthLimit` reads 0 as no limit, so
+  `minLength` and `maxLength` are not affected. **Not fixed**; `docs/canvas.md`
+  carries the workaround.
+- **`ranges` as a formula with its quotes doubled** put *This sprint* at the
+  head of the rail, and it wrote 21 December – 3 January, "14 days".
+- **`weekNumbers` as the text `"iso"`** was accepted: 49–53 down December, 53
+  and 1–5 down January, as on the form.
+- **`maxLength` 14:** from 5 January everything after the 18th was struck out, a
+  click on the 20th picked nothing, and the 18th wrote 5 – 18 January, both at
+  midday. **`minLength` 3:** the 4th and the 6th struck out, the 3rd and the
+  7th open.
+- **A quick range outside a limit is drawn and not written:** *This month* read
+  "A range here can be at most 14 days long." and both variables kept the
+  sprint's dates.
+- **Seen once, not repeated:** the first click of the session, on *Last 7 days*,
+  closed the calendar with nothing drawn and no message. From an empty picker
+  later the same click drew the range as above.
+- **Not walked:** the published player, and an app that already held an older
+  version and took the update.
 
 ## Still open
 Everything here is **Not verified** in the strict sense: read-correct against
