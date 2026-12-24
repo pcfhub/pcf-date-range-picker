@@ -59,28 +59,7 @@ Both must be a variable. Binding `startDate` to `Today()` or to a fixed date
 looks right and then behaves as though the control is locked — see the warning
 above.
 
-### 3. Set the two "days from today" limits
-
-:::callout{type=warning}
-**Left alone, the calendar offers only today.** Studio fills an unset number
-with `0`, and to **Earliest, in days from today** and **Latest, in days from
-today** a `0` means today. Clearing the formula puts the `0` back, and `Blank()`
-arrives as `0` too, so give both a number.
-:::
-
-For no limit, use numbers far enough away not to matter, here about a hundred
-years each way:
-
-| Property | Formula-bar name | Value for no limit |
-| --- | --- | --- |
-| Earliest, in days from today | `minDays` | `-36500` |
-| Latest, in days from today | `maxDays` | `36500` |
-
-This applies from 0.4.1, the version that added the two properties, up to and
-including 0.5.0. The two range lengths are not affected: `0` there means no
-limit.
-
-### 4. The full property list
+### 3. The full property list
 
 For reference, with the two bindings from step 2 at the top. Everything below
 them takes a plain value and can be set in the **Advanced** pane:
@@ -95,15 +74,26 @@ them takes a plain value and can be set in the **Advanced** pane:
 | Duration | `duration` | `"show"` or `"hide"` (optional, defaults to show) |
 | Time of day | `time` | `"show"` to offer a time beside each date; `"auto"` (the default) means whole days in a canvas app, where there is no column to follow |
 | Quick ranges | `presets` | `"today,last7,last30,thisMonth,next7,next30"` (optional) |
-| Earliest, in days from today | `minDays` | `-30`, or `-36500` for no limit. **Always set it**, see step 3 |
-| Latest, in days from today | `maxDays` | `90`, or `36500` for no limit. **Always set it**, see step 3 |
+| Earliest, in days from today | `minDays` | `-30` (optional). `0` means no limit, see below |
+| Latest, in days from today | `maxDays` | `90` (optional). `0` means no limit, see below |
 | Fiscal year starts in | `fiscalYearStart` | `"apr"` for the fiscal ranges: a canvas app cannot read the organisation's setting, so `"org"` means January here |
 | Ranges of your own | `ranges` | `"[{""label"":""This sprint"",""from"":""2026-01-05"",""every"":14}]"` (optional): the list itself, with each quote inside it doubled. Not a web resource's name, which a canvas app cannot read |
 | Shortest range, in days | `minLength` | `2` (optional) |
 | Longest range, in days | `maxLength` | `14` (optional) |
 | Week numbers | `weekNumbers` | `"user"` or `"iso"` (optional, defaults to `"hide"`) |
 
-### 5. Write the changes back
+:::callout{type=warning}
+**In a canvas app, `0` days from today means no limit.** Studio fills a number
+nobody set with `0`, so the control cannot tell the two apart and reads `0` as
+not set. To stop at today, set **Earliest date** or **Latest date** to
+`Today()`.
+
+**In 0.4.1 and 0.5.0 it meant today**, so a picker with both limits left alone
+offered no other day. Update to 0.5.1, or on those versions give both a number:
+`-36500` and `36500` for no limit. See [Migration](migration).
+:::
+
+### 4. Write the changes back
 
 Select **OnChange** in the formula bar and set the two variables from the
 control's own outputs:

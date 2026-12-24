@@ -112,6 +112,13 @@ Yes, since 0.4.1. **Earliest, in days from today** and **Latest, in days from
 today** take a number of days, negative for the past: `-30` and `90` allow
 the last thirty days through the next ninety. They combine with the fixed
 **Earliest date** and **Latest date**, and the tighter of each pair applies.
+On a form `0` is today; in a canvas app it means no limit.
+
+## Why does my canvas app offer only today?
+
+It runs 0.4.1 or 0.5.0, which read the `0` Studio fills in for the two *days
+from today* limits as today. Update the control in the app to 0.5.1; see
+[Migration](migration).
 
 ## Why does the calendar not look like the Windows one?
 

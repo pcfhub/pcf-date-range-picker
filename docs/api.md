@@ -88,7 +88,9 @@ signed: `-30` is thirty days ago, `0` today, `90` ninety days ahead. With a
 fixed `minDate` or `maxDate` as well, the tighter of each pair applies. Days
 outside the bounds are disabled in the calendar, and a typed date outside them
 is refused with the same message as a fixed bound. "Today" is the device's
-day, the same one the quick ranges and the calendar's highlight use.
+day, the same one the quick ranges and the calendar's highlight use. In a
+canvas app `0` means no limit, because Studio fills an unset number with `0`;
+set `minDate` or `maxDate` to `Today()` there instead.
 
 **`ranges` adds quick ranges of your own, above the built-in ones.** It takes
 a JSON list, or the name of a web resource that holds one. A model-driven form

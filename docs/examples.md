@@ -107,3 +107,6 @@ never reach further back than a year or past today.
 **Last fiscal year** reaches further back than 365 days from late in the year,
 so on those days its button sets a range the bounds then refuse. That is the
 bounds doing their job, and a reason to list only the ranges the bounds allow.
+
+In a canvas app, set **Latest date** to `Today()` in place of the `0`, which
+means no limit there.

@@ -1526,8 +1526,7 @@ Studio's preview, English user, the dates bound to two variables written by
   the calendar. A number (`-36500`, `36500`) opens it. The form was measured
   (unset is `null`, question 3 of 0.3.9) and canvas was not, though the skill's
   `bound-property.md` had the fact. `lengthLimit` reads 0 as no limit, so
-  `minLength` and `maxLength` are not affected. **Not fixed**; `docs/canvas.md`
-  carries the workaround.
+  `minLength` and `maxLength` are not affected. Fixed in 0.5.1, below.
 - **`ranges` as a formula with its quotes doubled** put *This sprint* at the
   head of the rail, and it wrote 21 December – 3 January, "14 days".
 - **`weekNumbers` as the text `"iso"`** was accepted: 49–53 down December, 53
@@ -1544,6 +1543,30 @@ Studio's preview, English user, the dates bound to two variables written by
   later the same click drew the range as above.
 - **Not walked:** the published player, and an app that already held an older
   version and took the update.
+
+## 0.5.1 — a canvas app has no unset number
+
+- **In a canvas app, 0 in `minDays` or `maxDays` is no bound** (`daysLimit`).
+  Per side, not only when both are 0: `-30` and an untouched `0` would
+  otherwise close the future on a maker who set one limit. The cost is a maker
+  who typed 0 to mean today; `maxDate` set to `Today()` says it, and
+  `docs/migration.md` tells them.
+- **Canvas is the host whose bound property names its table `''`**
+  (`inCanvas`), read on 6 October 2026. Not "no table named": the hub's demo
+  names none at all, and its *Fiscal ranges, last year to today* preset means
+  its `maxDays` 0. On a form, or a host that says nothing, 0 is still today.
+- **The rig was why nothing failed**, as in 0.3.2: `dev/host.js` handed a
+  canvas app `null` for an unset number, which no canvas app does. It hands
+  `0`, `''` for a text and an Enum's default now, and with that alone the
+  canvas midday check from 0.3.2 stopped getting a date back.
+- **One skipped range has a string of its own** (`RangesSkippedOne`), in the
+  five languages.
+- **In the hub's demo harness**, the production build, 24 December 2026, days
+  open out of the 62 in December and January: 0 and 0 on its canvas host, 62;
+  0 and 0 on its form host, 1, the 24th; the fiscal preset's -365 and 0 on the
+  form host, 24, ending on the 24th. All nine presets clean in `demo-check`.
+- **Not verified:** the fix in a real canvas app. The suite and the harness
+  assert it against the values read from Studio on 24 December.
 
 ## Still open
 Everything here is **Not verified** in the strict sense: read-correct against

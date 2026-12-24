@@ -7,6 +7,27 @@ appliesTo: ">=0.2.0"
 
 # Migration
 
+## 0.4.1 or 0.5.0 → 0.5.1
+
+**On a model-driven form: nothing to do, and no limit changes.**
+
+**In a canvas app, `0` in the two *days from today* limits now means no limit.**
+Studio fills a number nobody set with `0`, and 0.4.1 and 0.5.0 read that as
+today: a picker with both limits left alone offered no other day.
+
+| Earliest / Latest, in days from today | 0.4.1 – 0.5.0 | 0.5.1 |
+| --- | --- | --- |
+| Both left alone (`0` and `0`) | only today | every day |
+| `-30` and `0` | the last 30 days, up to today | from 30 days ago, no end |
+| `-36500` and `36500` | every day, as good as | the same |
+
+One thing to do, and only if your app relies on `0` to stop at today: **set
+Latest date (or Earliest date) to `Today()`.**
+
+A canvas app keeps its own copy of the control, so importing the solution does
+not change it. Open the app in Studio after the import, accept the update,
+then save and publish.
+
 ## 0.4.x → 0.5.0
 
 **Nothing to do, and nothing changes until you set something.** Every 0.4.x
