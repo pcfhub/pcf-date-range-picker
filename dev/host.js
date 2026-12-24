@@ -493,6 +493,25 @@
          */
         var canvas = o.host === 'canvas';
 
+        /*
+         * What an input the maker never set arrives as. A form hands over
+         * `null`, the type included. Studio has no unset: it writes `0` into a
+         * number's formula when the control is placed, puts it back when the
+         * formula is cleared, and `Blank()` lands on it too (0.5.0 watched in
+         * Studio, 2026-12-24). A text is `''`, an Enum its declared default.
+         */
+        var input = function (value, type, untouched) {
+            if (value === undefined) {
+                return undefined;
+            }
+
+            if (canvas && value === null) {
+                return { raw: untouched, type: type };
+            }
+
+            return { raw: value, type: value === null ? null : type };
+        };
+
         // A canvas app has no Dataverse user: it answers with the browser's
         // own `getTimezoneOffset()`, minutes *behind* UTC, dated or not
         // (360 at UTC-6, -120 in Berlin; measured 2026-10-06).
@@ -525,13 +544,13 @@
                 duration: { raw: o.duration, type: 'Enum' },
                 time: { raw: o.time, type: 'Enum' },
                 presets: { raw: o.presets, type: 'SingleLine.Text' },
-                minDays: o.minDays === undefined ? undefined : { raw: o.minDays, type: o.minDays === null ? null : 'Whole.None' },
-                maxDays: o.maxDays === undefined ? undefined : { raw: o.maxDays, type: o.maxDays === null ? null : 'Whole.None' },
-                fiscalYearStart: o.fiscalYearStart === undefined ? undefined : { raw: o.fiscalYearStart, type: o.fiscalYearStart === null ? null : 'Enum' },
-                ranges: o.ranges === undefined ? undefined : { raw: o.ranges, type: o.ranges === null ? null : 'SingleLine.Text' },
-                minLength: o.minLength === undefined ? undefined : { raw: o.minLength, type: o.minLength === null ? null : 'Whole.None' },
-                maxLength: o.maxLength === undefined ? undefined : { raw: o.maxLength, type: o.maxLength === null ? null : 'Whole.None' },
-                weekNumbers: o.weekNumbers === undefined ? undefined : { raw: o.weekNumbers, type: o.weekNumbers === null ? null : 'Enum' },
+                minDays: input(o.minDays, 'Whole.None', 0),
+                maxDays: input(o.maxDays, 'Whole.None', 0),
+                fiscalYearStart: input(o.fiscalYearStart, 'Enum', 'org'),
+                ranges: input(o.ranges, 'SingleLine.Text', ''),
+                minLength: input(o.minLength, 'Whole.None', 0),
+                maxLength: input(o.maxLength, 'Whole.None', 0),
+                weekNumbers: input(o.weekNumbers, 'Enum', 'hide'),
             },
 
             page: canvas || o.clientUrl === null ? undefined : {

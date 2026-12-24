@@ -255,13 +255,13 @@
     <value>Earliest, in days from today</value>
   </data>
   <data name="minDays_Desc" xml:space="preserve">
-    <value>The earliest day that can be picked, counted from today: -30 is thirty days ago, 0 is today. Combines with Earliest date; the later of the two wins. Empty for no limit.</value>
+    <value>The earliest day that can be picked, counted from today: -30 is thirty days ago, 0 is today. Combines with Earliest date; the later of the two wins. Empty for no limit. In a canvas app, 0 also means no limit.</value>
   </data>
   <data name="maxDays_Name" xml:space="preserve">
     <value>Latest, in days from today</value>
   </data>
   <data name="maxDays_Desc" xml:space="preserve">
-    <value>The latest day that can be picked, counted from today: 90 is ninety days ahead. Combines with Latest date; the earlier of the two wins. Empty for no limit.</value>
+    <value>The latest day that can be picked, counted from today: 90 is ninety days ahead. Combines with Latest date; the earlier of the two wins. Empty for no limit. In a canvas app, 0 also means no limit.</value>
   </data>
   <data name="fiscalYearStart_Name" xml:space="preserve">
     <value>Fiscal year starts in</value>
@@ -394,6 +394,9 @@
   </data>
   <data name="DateRangePicker_RangesUnreadable" xml:space="preserve">
     <value>The ranges of your own could not be read: they are not a JSON list.</value>
+  </data>
+  <data name="DateRangePicker_RangesSkippedOne" xml:space="preserve">
+    <value>1 of the ranges of your own could not be read and is not shown.</value>
   </data>
   <data name="DateRangePicker_RangesSkipped" xml:space="preserve">
     <value>{0} of the ranges of your own could not be read and are not shown.</value>

@@ -209,6 +209,7 @@ export function isSameDay(a: Date, b: Date): boolean {
  * Measured on the form on 29 October 2026: `-30` in the form XML arrives as
  * the number `-30`, and an unset Whole input as `null` — which is "no bound",
  * not zero. Anything that is not a finite number is treated the same way.
+ * A canvas app has no such `null`: see `daysLimit`, which reads the property.
  */
 export function effectiveBounds(
     minDate: Date | null,
@@ -252,6 +253,21 @@ export interface RangeRules {
      */
     minLength: number | null;
     maxLength: number | null;
+}
+
+/**
+ * A rolling bound off the property: days from today, or `null` for no bound.
+ *
+ * On a form 0 is a value, today, and an unset input is `null`. A canvas app
+ * has no unset: Studio writes 0 into the formula when the control is placed
+ * and again when the maker clears it, and `Blank()` arrives as 0 as well
+ * (watched on 24 December 2026). Read as today on both sides, that left a
+ * picker nobody had configured offering one day, in 0.4.1 and 0.5.0. So in a
+ * canvas app 0 is no bound, and a maker who means today says so with
+ * `minDate` or `maxDate`, which a formula can set to `Today()`.
+ */
+export function daysLimit(value: unknown, canvas: boolean): number | null {
+    return typeof value === 'number' && Number.isFinite(value) && !(canvas && value === 0) ? value : null;
 }
 
 /**

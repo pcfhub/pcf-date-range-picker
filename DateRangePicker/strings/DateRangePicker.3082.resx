@@ -255,13 +255,13 @@
     <value>Mínimo, en días desde hoy</value>
   </data>
   <data name="minDays_Desc" xml:space="preserve">
-    <value>El primer día que se puede elegir, contado desde hoy: -30 es hace 30 días, 0 es hoy. Se combina con «Fecha mínima»; gana la más tardía de las dos. Vacío para ningún límite.</value>
+    <value>El primer día que se puede elegir, contado desde hoy: -30 es hace 30 días, 0 es hoy. Se combina con «Fecha mínima»; gana la más tardía de las dos. Vacío para ningún límite. En una aplicación de lienzo, 0 también significa ningún límite.</value>
   </data>
   <data name="maxDays_Name" xml:space="preserve">
     <value>Máximo, en días desde hoy</value>
   </data>
   <data name="maxDays_Desc" xml:space="preserve">
-    <value>El último día que se puede elegir, contado desde hoy: 90 es dentro de 90 días. Se combina con «Fecha máxima»; gana la más temprana de las dos. Vacío para ningún límite.</value>
+    <value>El último día que se puede elegir, contado desde hoy: 90 es dentro de 90 días. Se combina con «Fecha máxima»; gana la más temprana de las dos. Vacío para ningún límite. En una aplicación de lienzo, 0 también significa ningún límite.</value>
   </data>
   <data name="fiscalYearStart_Name" xml:space="preserve">
     <value>El año fiscal empieza en</value>
@@ -394,6 +394,9 @@
   </data>
   <data name="DateRangePicker_RangesUnreadable" xml:space="preserve">
     <value>No se pudieron leer los intervalos propios: no son una lista JSON.</value>
+  </data>
+  <data name="DateRangePicker_RangesSkippedOne" xml:space="preserve">
+    <value>Uno de los intervalos propios no se pudo leer y no se muestra.</value>
   </data>
   <data name="DateRangePicker_RangesSkipped" xml:space="preserve">
     <value>{0} de los intervalos propios no se pudieron leer y no se muestran.</value>

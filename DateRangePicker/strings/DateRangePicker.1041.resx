@@ -255,13 +255,13 @@
     <value>最も早い日（今日からの日数）</value>
   </data>
   <data name="minDays_Desc" xml:space="preserve">
-    <value>選択できる最も早い日を今日からの日数で指定します。-30 は 30 日前、0 は今日です。「最も早い日付」と組み合わされ、遅い方が適用されます。空欄で制限なし。</value>
+    <value>選択できる最も早い日を今日からの日数で指定します。-30 は 30 日前、0 は今日です。「最も早い日付」と組み合わされ、遅い方が適用されます。空欄で制限なし。キャンバス アプリでは 0 も制限なしを意味します。</value>
   </data>
   <data name="maxDays_Name" xml:space="preserve">
     <value>最も遅い日（今日からの日数）</value>
   </data>
   <data name="maxDays_Desc" xml:space="preserve">
-    <value>選択できる最も遅い日を今日からの日数で指定します。90 は 90 日後です。「最も遅い日付」と組み合わされ、早い方が適用されます。空欄で制限なし。</value>
+    <value>選択できる最も遅い日を今日からの日数で指定します。90 は 90 日後です。「最も遅い日付」と組み合わされ、早い方が適用されます。空欄で制限なし。キャンバス アプリでは 0 も制限なしを意味します。</value>
   </data>
   <data name="fiscalYearStart_Name" xml:space="preserve">
     <value>会計年度の開始月</value>
@@ -394,6 +394,9 @@
   </data>
   <data name="DateRangePicker_RangesUnreadable" xml:space="preserve">
     <value>独自の範囲を読み取れませんでした。JSON リストではありません。</value>
+  </data>
+  <data name="DateRangePicker_RangesSkippedOne" xml:space="preserve">
+    <value>独自の範囲のうち 1 件を読み取れなかったため、表示していません。</value>
   </data>
   <data name="DateRangePicker_RangesSkipped" xml:space="preserve">
     <value>独自の範囲のうち {0} 件を読み取れなかったため、表示していません。</value>

@@ -1585,6 +1585,53 @@ check(
 );
 
 check(
+    'canvas: a picker nobody configured has no bounds and no length limits — Studio wrote 0 into all four numbers',
+    (() => {
+        const canvas = mount({ host: 'canvas' });
+        const raw = host.createContext({ host: 'canvas' }).parameters;
+        const rules = canvas.props().rules;
+
+        return raw.minDays.raw === 0 && raw.maxDays.raw === 0
+            && rules.min === null && rules.max === null && rules.minLength === null && rules.maxLength === null;
+    })(),
+);
+
+check(
+    'canvas: a picker nobody configured offers yesterday and tomorrow, not today alone, and writes them',
+    (() => {
+        const canvas = mount({ host: 'canvas', start: null, end: null });
+
+        canvas.props().onChange(day(2025, 12, 31), day(2026, 1, 2));
+
+        const out = canvas.outputs();
+
+        return out.startDate !== null && out.startDate.getDate() === 31 && out.endDate !== null && out.endDate.getDate() === 2;
+    })(),
+);
+
+check(
+    'canvas: one rolling bound set leaves the other side open, and a static date of today still closes it',
+    (() => {
+        const one = mount({ host: 'canvas', minDays: -30 }).props().rules;
+        const today = mount({ host: 'canvas', minDays: -30, max: day(2026, 1, 1) }).props().rules;
+
+        return iso(one.min) === '2025-12-02' && one.max === null
+            && iso(today.min) === '2025-12-02' && iso(today.max) === '2026-01-01';
+    })(),
+);
+
+check(
+    'a form, or a host that says nothing of a table, means its 0: today. The hub\'s demo is the second',
+    (() => {
+        const form = mount({ minDays: -365, maxDays: 0 }).props().rules;
+        const demo = mount({ minDays: 0, maxDays: 0, behavior: undefined }).props().rules;
+
+        return iso(form.min) === '2025-01-01' && iso(form.max) === '2026-01-01'
+            && iso(demo.min) === '2026-01-01' && iso(demo.max) === '2026-01-01';
+    })(),
+);
+
+check(
     'a host built against the 0.3.x manifest hands over no such parameters, and the static bounds are all there is',
     (() => {
         const rules = mount({ minDays: undefined, maxDays: undefined, fiscalYearStart: undefined, min: day(2026, 1, 5) }).props().rules;
@@ -1946,14 +1993,19 @@ check(
 
 {
     const broken = renderDeep(mount({ ranges: '[{"label":"x", oops}]' }).element);
-    const partial = renderDeep(mount({ ranges: '[{"label":"ok","preset":"today"},{"label":"bad"}]' }).element);
+    const two = renderDeep(mount({ ranges: '[{"label":"ok","preset":"today"},{"label":"bad"},{"label":"worse"}]' }).element);
 
     check(
         'unreadable ranges, and skipped ones, are said once above the rail',
         broken.includes('DateRangePicker-presets-notice') && broken.includes('resx:DateRangePicker_RangesUnreadable')
-            && partial.includes('resx:DateRangePicker_RangesSkipped'),
+            && two.includes('resx:DateRangePicker_RangesSkipped<'),
     );
 }
+
+check(
+    'one skipped range is said in the singular, a string of its own',
+    renderDeep(mount({ ranges: '[{"label":"ok","preset":"today"},{"label":"bad"}]' }).element).includes('resx:DateRangePicker_RangesSkippedOne<'),
+);
 
 check(
     'no ranges configured: the rail is the 0.4.x rail, with no notice',

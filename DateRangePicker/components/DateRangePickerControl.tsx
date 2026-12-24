@@ -443,9 +443,11 @@ export function DateRangePickerControl(props: IProps): React.ReactElement | null
         ? text('RangesNotLoaded').replace('{0}', rangesNotLoaded)
         : own.unreadable
             ? text('RangesUnreadable')
-            : own.skipped > 0
-                ? text('RangesSkipped').replace('{0}', String(own.skipped))
-                : null;
+            : own.skipped === 1
+                ? text('RangesSkippedOne')
+                : own.skipped > 1
+                    ? text('RangesSkipped').replace('{0}', String(own.skipped))
+                    : null;
 
     const bounds = {
         min: props.rules.min === null ? undefined : toInputValue(props.rules.min),

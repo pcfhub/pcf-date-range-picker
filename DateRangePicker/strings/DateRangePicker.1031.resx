@@ -255,13 +255,13 @@
     <value>Frühestens, Tage ab heute</value>
   </data>
   <data name="minDays_Desc" xml:space="preserve">
-    <value>Der früheste wählbare Tag, gezählt ab heute: -30 ist vor 30 Tagen, 0 ist heute. Gilt zusammen mit „Frühestes Datum“; das spätere der beiden gewinnt. Leer für keine Grenze.</value>
+    <value>Der früheste wählbare Tag, gezählt ab heute: -30 ist vor 30 Tagen, 0 ist heute. Gilt zusammen mit „Frühestes Datum“; das spätere der beiden gewinnt. Leer für keine Grenze. In einer Canvas-App bedeutet auch 0 keine Grenze.</value>
   </data>
   <data name="maxDays_Name" xml:space="preserve">
     <value>Spätestens, Tage ab heute</value>
   </data>
   <data name="maxDays_Desc" xml:space="preserve">
-    <value>Der späteste wählbare Tag, gezählt ab heute: 90 ist in 90 Tagen. Gilt zusammen mit „Spätestes Datum“; das frühere der beiden gewinnt. Leer für keine Grenze.</value>
+    <value>Der späteste wählbare Tag, gezählt ab heute: 90 ist in 90 Tagen. Gilt zusammen mit „Spätestes Datum“; das frühere der beiden gewinnt. Leer für keine Grenze. In einer Canvas-App bedeutet auch 0 keine Grenze.</value>
   </data>
   <data name="fiscalYearStart_Name" xml:space="preserve">
     <value>Geschäftsjahr beginnt im</value>
@@ -394,6 +394,9 @@
   </data>
   <data name="DateRangePicker_RangesUnreadable" xml:space="preserve">
     <value>Die eigenen Bereiche konnten nicht gelesen werden: Sie sind keine JSON-Liste.</value>
+  </data>
+  <data name="DateRangePicker_RangesSkippedOne" xml:space="preserve">
+    <value>Einer der eigenen Bereiche konnte nicht gelesen werden und wird nicht angezeigt.</value>
   </data>
   <data name="DateRangePicker_RangesSkipped" xml:space="preserve">
     <value>{0} der eigenen Bereiche konnten nicht gelesen werden und werden nicht angezeigt.</value>

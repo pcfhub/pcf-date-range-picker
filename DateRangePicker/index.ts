@@ -10,6 +10,7 @@ import {
     ColumnShape,
     OffsetFor,
     atMidday,
+    daysLimit,
     effectiveBounds,
     fromPlatform,
     lengthLimit,
@@ -46,6 +47,18 @@ function columnOf(property: ComponentFramework.PropertyTypes.DateTimeProperty): 
     return typeof attributes?.EntityLogicalName === 'string' && attributes.EntityLogicalName !== ''
         ? attributes
         : undefined;
+}
+
+/**
+ * Whether the host is a canvas app, as far as a bound property can say.
+ *
+ * A canvas app's `attributes` name the table as the **empty** string; a form's
+ * name it; and a host that describes nothing — the hub's demo — has no such
+ * key. The three are kept apart because only the first has no way to say
+ * "unset" for a number: see `daysLimit`.
+ */
+function inCanvas(property: ComponentFramework.PropertyTypes.DateTimeProperty): boolean {
+    return (property.attributes as DateColumn | undefined)?.EntityLogicalName === '';
 }
 
 /**
@@ -229,11 +242,12 @@ export class DateRangePicker implements ComponentFramework.ReactControl<IInputs,
          * through optional chaining: a host built before 0.4.0's manifest
          * hands over no such parameter at all.
          */
+        const canvas = inCanvas(start);
         const bounds = effectiveBounds(
             context.parameters.minDate.raw ?? null,
             context.parameters.maxDate.raw ?? null,
-            context.parameters.minDays?.raw ?? null,
-            context.parameters.maxDays?.raw ?? null,
+            daysLimit(context.parameters.minDays?.raw, canvas),
+            daysLimit(context.parameters.maxDays?.raw, canvas),
             today,
         );
 

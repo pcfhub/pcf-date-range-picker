@@ -255,13 +255,13 @@
     <value>Au plus tôt, en jours depuis aujourd’hui</value>
   </data>
   <data name="minDays_Desc" xml:space="preserve">
-    <value>Le premier jour sélectionnable, compté depuis aujourd’hui : -30 est il y a 30 jours, 0 est aujourd’hui. Se combine avec « Date la plus ancienne » ; la plus tardive des deux l’emporte. Vide pour aucune limite.</value>
+    <value>Le premier jour sélectionnable, compté depuis aujourd’hui : -30 est il y a 30 jours, 0 est aujourd’hui. Se combine avec « Date la plus ancienne » ; la plus tardive des deux l’emporte. Vide pour aucune limite. Dans une application canevas, 0 signifie aussi aucune limite.</value>
   </data>
   <data name="maxDays_Name" xml:space="preserve">
     <value>Au plus tard, en jours depuis aujourd’hui</value>
   </data>
   <data name="maxDays_Desc" xml:space="preserve">
-    <value>Le dernier jour sélectionnable, compté depuis aujourd’hui : 90 est dans 90 jours. Se combine avec « Date la plus tardive » ; la plus ancienne des deux l’emporte. Vide pour aucune limite.</value>
+    <value>Le dernier jour sélectionnable, compté depuis aujourd’hui : 90 est dans 90 jours. Se combine avec « Date la plus tardive » ; la plus ancienne des deux l’emporte. Vide pour aucune limite. Dans une application canevas, 0 signifie aussi aucune limite.</value>
   </data>
   <data name="fiscalYearStart_Name" xml:space="preserve">
     <value>L’exercice commence en</value>
@@ -394,6 +394,9 @@
   </data>
   <data name="DateRangePicker_RangesUnreadable" xml:space="preserve">
     <value>Vos propres plages n’ont pas pu être lues : ce n’est pas une liste JSON.</value>
+  </data>
+  <data name="DateRangePicker_RangesSkippedOne" xml:space="preserve">
+    <value>Une de vos propres plages n’a pas pu être lue et n’est pas affichée.</value>
   </data>
   <data name="DateRangePicker_RangesSkipped" xml:space="preserve">
     <value>{0} de vos propres plages n’ont pas pu être lues et ne sont pas affichées.</value>
