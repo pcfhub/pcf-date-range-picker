@@ -1565,8 +1565,19 @@ Studio's preview, English user, the dates bound to two variables written by
   open out of the 62 in December and January: 0 and 0 on its canvas host, 62;
   0 and 0 on its form host, 1, the 24th; the fiscal preset's -365 and 0 on the
   form host, 24, ending on the 24th. All nine presets clean in `demo-check`.
-- **Not verified:** the fix in a real canvas app. The suite and the harness
-  assert it against the values read from Studio on 24 December.
+- **In a real canvas app**, a blank one in Studio's preview, never saved,
+  24 December 2026, with 0.5.1 freshly placed and `minDays` and `maxDays` both
+  at the 0 Studio writes: every day of December and January is open, and *Last
+  7 days* fills in. `minDays` -30 with `maxDays` still 0: open from
+  24 November, no end. `maxDate` `Today()` on top of that: closed after the
+  24th, which is what `docs/migration.md` tells an app that used 0 for today.
+- **Studio does write a manifest default** into a placed control: SLA Timer's
+  `warningMinutes` came in as 60 and Kanban Board's `laneWidth` as 280, beside
+  its `pageSize`, which declares none, at 0. A default on `minDays` could
+  therefore have told unset from today for a new picker, and not for one
+  already in an app.
+- **Not verified:** the published player, and an app that held an older version
+  and took the update.
 
 ## Still open
 Everything here is **Not verified** in the strict sense: read-correct against
